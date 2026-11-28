@@ -8,6 +8,8 @@ Status: concept stage. No hardware has been ordered and there is no code yet.
 
 Not decided yet. Power comes over USB (a power bank works); a mains adapter is fine too.
 
+A worked-out hardware proposal with drawings and a bill of materials is in [docs/concept.md](docs/concept.md). It is a proposal for the owner's decision, not a recorded decision.
+
 ## Getting started
 
 ```bash

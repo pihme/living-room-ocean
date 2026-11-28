@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="905" viewBox="0 0 1300 905" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="arrk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="1"/></pattern>
+</defs>
+<rect width="1300" height="905" fill="#ffffff"/>
+<text x="24" y="38" font-size="22" font-weight="bold" fill="#1f2933">Figure 5 – Build steps (6 steps, about two afternoons)</text>
+<text x="24" y="60" font-size="13" fill="#52606d">Simplified sketches. Details and dimensions: Figures 1–4. Do every step in this order.</text>
+<rect x="24.0" y="84.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="50" cy="110" r="15" fill="#1f2933"/><text x="50.0" y="116.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >1</text>
+<text x="74.0" y="116.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Frame under the board</text>
+<text x="40.0" y="374.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Turn the board upside down. Screw on S2, S1a,</text>
+<text x="40.0" y="390.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >S1b and the S3 stiffeners (pre-drill, glue + screws).</text>
+<text x="40.0" y="406.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Bolt both KP08 blocks under S1a/S1b, bore</text>
+<text x="40.0" y="422.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >pointing along the pivot axis.</text>
+<g transform="translate(49,139)">
+<rect x="70.0" y="20.0" width="170.2" height="170.2" fill="#e9c887" stroke="#9a7335" stroke-width="1.6" rx="0" />
+<rect x="86.1" y="99.6" width="165.6" height="11.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.4" rx="0" />
+<rect x="149.6" y="110.6" width="11.0" height="22.1" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.4" rx="0" />
+<rect x="149.6" y="77.5" width="11.0" height="22.1" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.4" rx="0" />
+<rect x="90.7" y="157.1" width="128.8" height="11.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" stroke-dasharray="4 2"/>
+<rect x="90.7" y="42.1" width="128.8" height="11.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" stroke-dasharray="4 2"/>
+<rect x="150.5" y="119.8" width="9.2" height="3.7" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.2" rx="0" />
+<rect x="150.5" y="86.7" width="9.2" height="3.7" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.2" rx="0" />
+<text x="243.1" y="99.1" font-size="11" fill="#9a7335" text-anchor="start" font-weight="bold" >S2</text>
+<text x="185.1" y="141.2" font-size="11" fill="#9a7335" text-anchor="start" font-weight="bold" >S1b</text>
+<text x="185.1" y="75.0" font-size="11" fill="#9a7335" text-anchor="start" font-weight="bold" >S1a</text>
+<text x="225.1" y="165.6" font-size="10" fill="#9a7335" text-anchor="start" font-weight="bold" >S3</text>
+<text x="183.1" y="125.7" font-size="10" fill="#5f6b77" text-anchor="start" font-weight="normal" >KP08</text>
+<text x="70.0" y="14.0" font-size="11" fill="#52606d" text-anchor="start" font-weight="normal" >board, seen from below</text>
+</g>
+<rect x="445.0" y="84.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="471" cy="110" r="15" fill="#1f2933"/><text x="471.0" y="116.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >2</text>
+<text x="495.0" y="116.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Base, uprights and pivot rod</text>
+<text x="461.0" y="374.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Screw the uprights to the base (Y = ±150).</text>
+<text x="461.0" y="390.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Push the rod through the uprights and the</text>
+<text x="461.0" y="406.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >pillow blocks, fix both shaft collars.</text>
+<text x="461.0" y="422.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >The board must swing freely by hand.</text>
+<g transform="translate(475,139)">
+<rect x="30.0" y="175.0" width="320.0" height="12.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
+<rect x="60.0" y="70.0" width="26.0" height="105.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
+<rect x="294.0" y="70.0" width="26.0" height="105.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
+<rect x="60.0" y="88.0" width="260.0" height="8.0" fill="#d6dbe0" stroke="#5f6b77" stroke-width="1.2" rx="0" />
+<rect x="118.0" y="76.0" width="32.0" height="30.0" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.4" rx="3" />
+<rect x="230.0" y="76.0" width="32.0" height="30.0" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.4" rx="3" />
+<rect x="90.0" y="84.0" width="10.0" height="16.0" fill="#8a96a3" stroke="#333" stroke-width="1.2" rx="0" />
+<rect x="280.0" y="84.0" width="10.0" height="16.0" fill="#8a96a3" stroke="#333" stroke-width="1.2" rx="0" />
+<rect x="100.0" y="62.0" width="180.0" height="12.0" fill="#e9c887" stroke="#9a7335" stroke-width="1.2" rx="0" />
+<text x="190.0" y="50.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >board + frame rests on the rod</text>
+<text x="190.0" y="202.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >base plate</text>
+</g>
+<rect x="866.0" y="84.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="892" cy="110" r="15" fill="#1f2933"/><text x="892.0" y="116.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >3</text>
+<text x="916.0" y="116.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Drive module</text>
+<text x="882.0" y="374.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Build the motor plate on two blocks with rubber</text>
+<text x="882.0" y="390.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >dampers (X = 440). Motor hangs under the plate.</text>
+<text x="882.0" y="406.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Coupler on the motor shaft, then the T8 screw.</text>
+<text x="882.0" y="422.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Run the nut up and down by hand: smooth?</text>
+<g transform="translate(896,139)">
+<rect x="40.0" y="175.0" width="300.0" height="12.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
+<rect x="150.0" y="140.0" width="18.0" height="35.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" />
+<rect x="212.0" y="140.0" width="18.0" height="35.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" />
+<rect x="130.0" y="132.0" width="120.0" height="8.0" fill="#e9c887" stroke="#9a7335" stroke-width="1.4" rx="0" />
+<rect x="169.0" y="140.0" width="42.0" height="38.0" fill="#3d4b5a" stroke="#111" stroke-width="1.4" rx="0" />
+<rect x="181.0" y="106.0" width="18.0" height="26.0" fill="#7a8794" stroke="#333" stroke-width="1.2" rx="0" />
+<rect x="186.0" y="6.0" width="8.0" height="100.0" fill="#d6dbe0" stroke="#5f6b77" stroke-width="1.2" rx="0" />
+<text x="190.0" y="200.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >motor under plate</text>
+<text x="215.0" y="120.0" font-size="10" fill="#52606d" text-anchor="start" font-weight="normal" >coupler</text>
+<text x="215.0" y="50.0" font-size="11" fill="#52606d" text-anchor="start" font-weight="normal" >T8 screw</text>
+</g>
+<rect x="24.0" y="490.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="50" cy="516" r="15" fill="#1f2933"/><text x="50.0" y="522.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >4</text>
+<text x="74.0" y="522.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Link board and drive</text>
+<text x="40.0" y="780.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Screw the clevis under the S2 end.</text>
+<text x="40.0" y="796.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Fit the carriage on the nut, put the M6 pin through</text>
+<text x="40.0" y="812.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >clevis slot and carriage. Set the board level</text>
+<text x="40.0" y="828.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >and check the pin sits mid-slot.</text>
+<g transform="translate(54,545)">
+<rect x="30.0" y="40.0" width="240.0" height="22.0" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
+<text x="120.0" y="56.0" font-size="11" fill="#9a7335" text-anchor="middle" font-weight="normal" >S2 end</text>
+<rect x="160.0" y="62.0" width="60.0" height="8.0" fill="#e9c887" stroke="#9a7335" stroke-width="1.3" rx="0" />
+<rect x="160.0" y="70.0" width="60.0" height="36.0" fill="#f6e7c6" stroke="#9a7335" stroke-width="1.3" rx="0" />
+<rect x="177.0" y="84.0" width="26.0" height="7.0" fill="#fff" stroke="#7a5a1d" stroke-width="1" rx="3.5" />
+<rect x="190.0" y="80.0" width="90.0" height="18.0" fill="#f4b183" stroke="#a0522d" stroke-width="1.4" rx="0" />
+<circle cx="190.0" cy="87.5" r="4.0" fill="#444" stroke="#111" stroke-width="1" />
+<rect x="262.0" y="76.0" width="24.0" height="26.0" fill="#d4a24c" stroke="#7a5a1d" stroke-width="1.2" rx="0" />
+<rect x="270.0" y="20.0" width="8.0" height="160.0" fill="#d6dbe0" stroke="#5f6b77" stroke-width="1.2" rx="0" />
+<text x="176.0" y="128.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >slot clevis</text>
+<text x="250.0" y="128.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >carriage</text>
+<text x="210.0" y="150.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >cross pin (M6 bolt) slides in the slot</text>
+</g>
+<rect x="445.0" y="490.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="471" cy="516" r="15" fill="#1f2933"/><text x="471.0" y="522.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >5</text>
+<text x="495.0" y="522.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Electronics (no soldering)</text>
+<text x="461.0" y="780.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Plug ESP32 and TMC2209 into the breadboard.</text>
+<text x="461.0" y="796.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Wire exactly as in Figure 3. Power OFF while wiring.</text>
+<text x="461.0" y="812.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Check: red = 9 V only to VM, one common GND.</text>
+<text x="461.0" y="828.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >Add the 100 µF capacitor next to the TMC2209.</text>
+<g transform="translate(485,545)">
+<rect x="20.0" y="30.0" width="300.0" height="100.0" fill="#ffffff" stroke="#444" stroke-width="1.5" rx="0" />
+<rect x="34.0" y="48.0" width="80.0" height="34.0" fill="#1d4ed8" stroke="#0b2a7a" stroke-width="1.2" rx="0" />
+<text x="74.0" y="70.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" >ESP32</text>
+<rect x="150.0" y="48.0" width="44.0" height="34.0" fill="#6d28d9" stroke="#3b137a" stroke-width="1.2" rx="0" />
+<text x="172.0" y="70.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold" >TMC</text>
+<rect x="222.0" y="48.0" width="14.0" height="34.0" fill="#fde68a" stroke="#92400e" stroke-width="1.2" rx="0" />
+<line x1="114.0" y1="58.0" x2="150.0" y2="58.0" stroke="#2f9e44" stroke-width="2.5" />
+<line x1="114.0" y1="66.0" x2="150.0" y2="66.0" stroke="#2f9e44" stroke-width="2.5" />
+<line x1="114.0" y1="74.0" x2="150.0" y2="74.0" stroke="#2f9e44" stroke-width="2.5" />
+<text x="170.0" y="112.0" font-size="11" fill="#52606d" text-anchor="middle" font-weight="normal" >breadboard</text>
+<rect x="30.0" y="150.0" width="70.0" height="30.0" fill="#111827" stroke="#000" stroke-width="1.2" rx="0" />
+<text x="65.0" y="169.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal" >DC jack</text>
+<rect x="130.0" y="150.0" width="60.0" height="30.0" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.2" rx="0" />
+<text x="160.0" y="169.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="normal" >buck 5 V</text>
+<rect x="230.0" y="150.0" width="70.0" height="30.0" fill="#fff" stroke="#7048e8" stroke-width="1.4" rx="0" />
+<text x="265.0" y="169.0" font-size="10" fill="#7048e8" text-anchor="middle" font-weight="normal" >motor term.</text>
+</g>
+<rect x="866.0" y="490.0" width="410.0" height="385.0" fill="#ffffff" stroke="#cbd2d9" stroke-width="1.4" rx="10" />
+<circle cx="892" cy="516" r="15" fill="#1f2933"/><text x="892.0" y="522.0" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold" >6</text>
+<text x="916.0" y="522.0" font-size="15" fill="#1f2933" text-anchor="start" font-weight="bold" >Test without the drum first</text>
+<text x="882.0" y="780.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >1. Set driver current low (about 0.6 A).</text>
+<text x="882.0" y="796.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >2. Home on the endstops, then move ±3° very slowly.</text>
+<text x="882.0" y="812.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >3. Listen: motor, screw, bearings. Fix any rattle.</text>
+<text x="882.0" y="828.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >4. Only then put mat and drum on and raise the</text>
+<text x="882.0" y="844.0" font-size="12" fill="#52606d" text-anchor="start" font-weight="normal" >    amplitude step by step.</text>
+<g transform="translate(896,545)">
+<rect x="20.0" y="20.0" width="330.0" height="130.0" fill="#fbfdff" stroke="#cbd2d9" stroke-width="1.2" rx="0" />
+<line x1="20.0" y1="85.0" x2="350.0" y2="85.0" stroke="#9aa5b1" stroke-width="1.2" />
+<polyline points="20.0,85.0 23.3,79.4 26.6,74.0 29.9,68.9 33.2,64.5 36.5,60.7 39.8,57.9 43.1,55.9 46.4,55.1 49.7,55.2 53.0,56.5 56.3,58.7 59.6,61.9 62.9,65.9 66.2,70.5 69.5,75.7 72.8,81.2 76.1,86.9 79.4,92.5 82.7,97.8 86.0,102.6 89.3,106.9 92.6,110.3 95.9,112.9 99.2,114.5 102.5,115.0 105.8,114.5 109.1,112.9 112.4,110.3 115.7,106.9 119.0,102.6 122.3,97.8 125.6,92.5 128.9,86.9 132.2,81.2 135.5,75.7 138.8,70.5 142.1,65.9 145.4,61.9 148.7,58.7 152.0,56.5 155.3,55.2 158.6,55.1 161.9,55.9 165.2,57.9 168.5,60.7 171.8,64.5 175.1,68.9 178.4,74.0 181.7,79.4 185.0,85.0 188.3,90.6 191.6,96.0 194.9,101.1 198.2,105.5 201.5,109.3 204.8,112.1 208.1,114.1 211.4,114.9 214.7,114.8 218.0,113.5 221.3,111.3 224.6,108.1 227.9,104.1 231.2,99.5 234.5,94.3 237.8,88.8 241.1,83.1 244.4,77.5 247.7,72.2 251.0,67.4 254.3,63.1 257.6,59.7 260.9,57.1 264.2,55.5 267.5,55.0 270.8,55.5 274.1,57.1 277.4,59.7 280.7,63.1 284.0,67.4 287.3,72.2 290.6,77.5 293.9,83.1 297.2,88.8 300.5,94.3 303.8,99.5 307.1,104.1 310.4,108.1 313.7,111.3 317.0,113.5 320.3,114.8 323.6,114.9 326.9,114.1 330.2,112.1 333.5,109.3 336.8,105.5 340.1,101.1 343.4,96.0 346.7,90.6 350.0,85.0" fill="none" stroke="#2b6cb0" stroke-width="2.4"/>
+<text x="185.0" y="170.0" font-size="12" fill="#2b6cb0" text-anchor="middle" font-weight="bold" >start with ±3°, slow, no drum</text>
+</g>
+</svg>
