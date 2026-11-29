@@ -10,7 +10,7 @@ Variants:
     A  board on a centre pivot + T8 lead screw                (docs/variant-a-board-screw.md)
     B  board on a centre pivot + closed string loop           (docs/variant-b-board-string.md)
     C  single slat on an end pivot ("bellows") + lead screw   (docs/variant-c-slat-bellows.md)
-    D  single slat on an end pivot ("bellows") + string winch (docs/variant-d-slat-string.md)
+    D  single slat on an end pivot ("bellows") + string winch, 2:1 (docs/variant-d-slat-string.md)
 
 Usage (inside a Python environment with `cadquery`, `trimesh`, `numpy`):
     python cad/ocean_rig.py --all                    # regenerate the committed exports (see cad/README.md)
@@ -110,7 +110,7 @@ VARIANTS = {
     "A": "centre pivot + lead screw",
     "B": "centre pivot + string (two legs on one spool, sensorless homing)",
     "C": "single slat on an end pivot (bellows) + lead screw at the free end",
-    "D": "single slat on an end pivot (bellows) + string winch over a portal pulley",
+    "D": "single slat on an end pivot (bellows) + string winch, 2:1 movable pulley, portal idler",
 }
 
 
@@ -373,8 +373,8 @@ PC = dict(
     slot_len=20.0, slot_w=7.0, slot_dz=-5.0,
     tilt_lo=-5.0, tilt_hi=5.0,      # hard-stop angles (deg), working assumption
     cross_y=120.0,                  # half length of the pivot cross batten
-    # variant D (string): portal pulley height, pulley X, line anchor X on the slat, line plane Y
-    str_H=420.0, str_xi=790.0, str_xe=768.0, str_y=-13.5,
+    # variant D (string, 2:1): portal idler height and X, movable pulley X on the slat, dead-end eye X under the arm, line plane Y
+    str_H=420.0, str_xi=790.0, str_xe=766.0, str_xa=760.0, str_y=-13.5,
 )
 
 
@@ -384,32 +384,60 @@ def slat_z(p, x, tilt_deg, rel):
     return p["ZA"] + x * math.sin(a) + (39.0 + rel) * math.cos(a)
 
 
+def half_ring_y(x, z, r_out, r_in, y0, y1, upper):
+    """Half of a ring around an axis along Y: the upper half (line over a pulley) or the lower half (line under it)."""
+    r = ring_y(x, z, r_out, r_in, y0, y1)
+    cutter = box(x - r_out - 1, x + r_out + 1, y0 - 1, y1 + 1, z - r_out - 1, z) if upper else \
+        box(x - r_out - 1, x + r_out + 1, y0 - 1, y1 + 1, z, z + r_out + 1)
+    return r.cut(cutter)
+
+
 def add_slat_string(add, p, tilt_deg, zs1):
-    """Variant D: motor and GT2 winch spool on the base, one fixed idler pulley on a portal arm above the free end,
-    one line from the spool over the idler down to a screw eye on top of the slat. Gravity keeps the line taut."""
-    ZA, H, xi, xe, yl = p["ZA"], p["str_H"], p["str_xi"], p["str_xe"], p["str_y"]
+    """Variant D, 2:1 reeving. Motor and GT2 winch spool on the base. The line runs from the spool up over a fixed idler on the
+    portal arm, down to a movable pulley on the slat free end, under it and back up to a dead-end eye under the portal arm.
+    The movable pulley halves the force on the line and doubles the line travel. Gravity keeps the line taut."""
+    ZA, H, xi, xp, xa, yl = p["ZA"], p["str_H"], p["str_xi"], p["str_xe"], p["str_xa"], p["str_y"]
     zs = 60.0
     xs = xi + 2 * R_EFF                         # spool centre: its left tangent is the right (vertical) line leg
     motor_on_plate(add, xs, zs)
-    add("gt2_spool", "GT2 16T pulley used as winch spool (line end clamped, about 4 turns)", gt2_pulley(xs, yl, zs), "steel", "fixed")
+    add("gt2_spool", "GT2 16T pulley used as winch spool (line end clamped, about 8 turns)", gt2_pulley(xs, yl, zs), "steel", "fixed")
     add("gt2_idler", "GT2 16T idler pulley on the portal arm", gt2_pulley(xi, yl, H), "steel", "fixed")
-    add("idler_axle", "M5 axle bolt", cyl("y", xi, H, 2.5, yl - 12, yl + 12), "pin", "fixed")
+    add("idler_axle", "M5 axle bolt (fixed idler)", cyl("y", xi, H, 2.5, yl - 12, yl + 12), "pin", "fixed")
     ch = fuse(box(xi - 12, xi + 12, yl - 10.5, yl - 6.5, H - 14, H + 12), box(xi - 12, xi + 12, yl + 6.5, yl + 10.5, H - 14, H + 12),
               box(xi - 12, xi + 12, yl - 10.5, yl + 10.5, H + 9, H + 12))
     add("idler_bracket", "Idler bracket (plywood U, screwed under the arm)", ch.cut(cyl("y", xi, H, 2.6, yl - 20, yl + 20)), "plywood", "fixed")
     px0, px1 = 850.0, 874.0
     add("portal_post", "Portal post 48 x 24 (batten)", box(px0, px1, yl - 24, yl + 24, 0, H + 12), "wood", "fixed")
-    add("portal_arm", "Portal arm 48 x 24 x 104 (batten)", box(xi - 20, px1, yl - 24, yl + 24, H + 12, H + 36), "wood", "fixed")
-    # screw eye on top of the slat free end (rotates with the slat)
-    ez = zs1 + 7.0
-    eye = fuse(ring_y(xe, ez, 4.0, 2.5, yl - 1.0, yl + 1.0), cyl("z", xe, yl, 1.5, zs1, ez - 3.5))
-    eye = eye.rotate(Vector(0, 0, ZA), Vector(0, 1, ZA), -tilt_deg) if abs(tilt_deg) > 1e-9 else eye
-    add("screw_eye_1", "Screw eye (line anchor on the slat)", eye, "steel", "tilt")
-    e = rot_pt((xe, yl, ez), tilt_deg, 0.0, ZA)
-    lines = [seg(e, (xi - R_EFF, yl, H))]                                    # slat to idler
-    lines.append(ring_y(xi, H, R_EFF + 0.3, R_EFF - 0.3, yl - 0.4, yl + 0.4))
-    lines.append(seg((xi + R_EFF, yl, H), (xs - R_EFF, yl, zs)))             # idler down to the spool
-    for dy in (-3.0, -1.0, 1.0, 3.0):                                        # about 4 winding turns
+    add("portal_arm", f"Portal arm 48 x 24 x {int(px1 - (xa - 14))} (batten)", box(xa - 14, px1, yl - 24, yl + 24, H + 12, H + 36), "wood", "fixed")
+    # dead-end eye under the arm
+    za_eye = H + 12 - 6.0
+    add("anchor_eye", "Screw eye under the portal arm (dead end of the line)",
+        fuse(ring_y(xa, za_eye, 4.0, 2.5, yl - 1.0, yl + 1.0), cyl("z", xa, yl, 1.5, za_eye + 3.5, H + 12)), "steel", "fixed")
+    # movable pulley on the slat free end (rotates with the slat)
+    zp = zs1 + 14.0
+    ax0, ax1 = Vector(0, 0, ZA), Vector(0, 1, ZA)
+
+    def tilt_shape(sh):
+        return sh.rotate(ax0, ax1, -tilt_deg) if abs(tilt_deg) > 1e-9 else sh
+
+    add("slat_pulley", "GT2 16T pulley as movable pulley on the slat", tilt_shape(gt2_pulley(xp, yl, zp)), "steel", "tilt")
+    add("slat_pulley_axle", "M5 axle bolt (movable pulley)", tilt_shape(cyl("y", xp, zp, 2.5, yl - 12, yl + 12)), "pin", "tilt")
+    pb = fuse(box(xp - 12, xp + 12, yl - 10.5, yl + 10.5, zs1, zs1 + 3), box(xp - 12, xp + 12, yl - 10.5, yl - 6.5, zs1, zp + 6),
+              box(xp - 12, xp + 12, yl + 6.5, yl + 10.5, zs1, zp + 6))
+    add("slat_pulley_bracket", "Pulley bracket (plywood U, screwed to the slat top)", tilt_shape(pb.cut(cyl("y", xp, zp, 2.6, yl - 20, yl + 20))),
+        "plywood", "tilt")
+    c = rot_pt((xp, yl, zp), tilt_deg, 0.0, ZA)
+    th = math.radians(tilt_deg)
+    # tangent points of the line on the movable pulley: left (dead-end side) and right (idler side), pulley frame rotated with the slat
+    tl = (c[0] - R_EFF * math.cos(th), yl, c[2] - R_EFF * math.sin(th))
+    tr = (c[0] + R_EFF * math.cos(th), yl, c[2] + R_EFF * math.sin(th))
+    lines = [seg((xa, yl, za_eye - 2.5), tl)]                                 # dead-end eye down to the movable pulley (left leg)
+    lines.append(tilt_shape(half_ring_y(xp, zp, R_EFF + 0.3, R_EFF - 0.3, yl - 0.4, yl + 0.4, upper=False)))   # under the movable pulley
+    lines.append(seg(tr, (xi - R_EFF, yl, H)))                                # movable pulley up to the idler (right leg)
+    lines.append(half_ring_y(xi, H, R_EFF + 0.3, R_EFF - 0.3, yl - 0.4, yl + 0.4, upper=True))  # over the idler
+    lines.append(seg((xi + R_EFF, yl, H), (xs - R_EFF, yl, zs)))              # idler down to the spool
+    for k in range(8):                                                        # about 8 winding turns, one layer
+        dy = -3.15 + 0.9 * k
         lines.append(ring_y(xs, zs, R_EFF + 0.3, R_EFF - 0.3, yl + dy - 0.4, yl + dy + 0.4))
     add("pe_line", "Braided PE line 0.3 mm (drawn 1.2 mm thick)", cq.Compound.makeCompound(lines), "line", "tilt")
 
@@ -588,7 +616,7 @@ def intended_contact(a, b):
     """Overlaps that are part of the design: line wrapped on pulleys or threaded through eyes,
     the slat or board resting on a hard stop at the end of its range is reported, not ignored."""
     pair = {a, b}
-    if "pe_line" in pair and any(n.startswith(("gt2_", "screw_eye")) for n in pair - {"pe_line"}):
+    if "pe_line" in pair and any(n.startswith(("gt2_", "screw_eye")) or n in ("slat_pulley", "anchor_eye") for n in pair - {"pe_line"}):
         return True
     return False
 

@@ -19,7 +19,7 @@ A parametric 3D model of the hardware proposals in [`docs/overview.md`](../docs/
 | `A` | board on a centre pivot + T8 lead screw | ±12° | [variant A](../docs/variant-a-board-screw.md) |
 | `B` | the same frame, closed string loop on a GT2 spool | ±12° | [variant B](../docs/variant-b-board-string.md) |
 | `C` | one slat 820 × 120 × 18 on an end pivot 180 mm above the base, lead screw at the free end, two drum seat pads, lower stop block, upper stop post and arm | ±5° | [variant C](../docs/variant-c-slat-bellows.md) |
-| `D` | the same slat, axle, pads and stops as C, driven by one string: GT2 spool on a motor plate, idler pulley under a portal arm 456 mm above the base, screw eye on the slat | ±5° | [variant D](../docs/variant-d-slat-string.md) |
+| `D` | the same slat, axle, pads and stops as C, driven by one string reeved 2:1: GT2 spool on a motor plate, fixed idler pulley under a portal arm (top 456 mm above the base), movable pulley in a bracket on the slat, dead-end eye under the arm | ±5° | [variant D](../docs/variant-d-slat-string.md) |
 
 The first bellows draft (full board on hinges, string, portal, strut) is **superseded** by C and D and no longer modelled; its numbers are kept in `drive_calcs.py` for the record.
 
@@ -40,7 +40,7 @@ python cad/drive_calcs.py                        # drive numbers
 
 Options: `--all`, `--variant A|B|C|D`, `--tilt DEGREES`, `--full`, `--out DIR`, `--check`, `--no-glb`.
 
-## The committed export set (18 files, 10.9 MB)
+## The committed export set (18 files, 11.9 MB)
 
 The model source is the **source of truth**; the files in `export/` are generated and committed only so that people without Python can look at the model.
 
@@ -71,20 +71,20 @@ python cad/render_blender.py                          # all views to docs/img/3d
 python cad/render_blender.py --samples 128 3d-C-04-drive-closeup
 ```
 
-Without the `bpy` module, run it inside Blender: `blender --background --python cad/render_blender.py -- --out docs/img/3d`. The labels are placed from the CAD coordinates in the `VIEWS` list of the script. The script reduces each PNG to a 256-colour palette (about 0.4 MB instead of 1 MB per picture); the 22 pictures take about 9.7 MB. Eight of them are D and the comparison set: the four `3d-cmp-*` pictures use the same camera for all four variants and are embedded in [`docs/overview.md`](../docs/overview.md); the four `3d-D-*` pictures belong to the variant D document.
+Without the `bpy` module, run it inside Blender: `blender --background --python cad/render_blender.py -- --out docs/img/3d`. The labels are placed from the CAD coordinates in the `VIEWS` list of the script. The script reduces each PNG to a 256-colour palette (about 0.4 MB instead of 1 MB per picture); the 23 pictures take about 10.1 MB. Nine of them are D and the comparison set: the four `3d-cmp-*` pictures use the same camera for all four variants and are embedded in [`docs/overview.md`](../docs/overview.md); the five `3d-D-*` pictures (including the 2:1 close-up `3d-D-05-pulley-2to1`) belong to the variant D document.
 
 ## Git LFS: not used, and why
 
 **Decision (a proposal, not an owner decision): no Git LFS for now.** Reasons:
 
-- The generated files are small: 18 files, 10.9 MB, the biggest one 1.3 MB. GitHub recommends objects of about 1 MB and blocks files above 100 MB, so nothing here is near a limit. The repository is small (recommended: under 1 GB).
+- The generated files are small: 18 files, 11.9 MB, the biggest one 1.6 MB. GitHub recommends objects of about 1 MB and blocks files above 100 MB, so nothing here is near a limit. The repository is small (recommended: under 1 GB).
 - LFS has a cost on every clone: LFS bandwidth and storage are metered per account (GitHub Free: 10 GiB each per month, at the time of writing), and each pushed new version of a tracked file counts as storage again. Every clone, CI job and agent checkout that downloads LFS objects counts as bandwidth. For a repository whose agents clone often, that is a cost without a benefit at this size.
 - Plain Git compresses and de-duplicates well enough, and the files change in few commits. PRs are squash-merged, so intermediate versions of the generated files do not reach the history of `main`.
 - GitHub's own advice for programmatically generated files is to keep them out of Git. The source is the generator, so the committed export set is deliberately small and optional.
 
 **When to revisit.** Introduce LFS (`.gitattributes` with `*.step`, `*.stl`, `*.glb`, `*.png` under `docs/img/3d/`) when one of these is true: a single generated file grows above about 5 to 10 MB (for example a finer mesh or a real scanned drum), or the committed generated binaries together exceed about 50 MB, or they change in many commits. Enabling LFS later needs **no history rewrite**: `.gitattributes` affects new commits only, and the old small blobs just stay. (`git lfs migrate` would rewrite history and is not allowed by [`AGENTS.md`](../AGENTS.md).) The cheaper first step is to stop committing the STL and keep STEP and GLB, or to commit no export at all and attach it to a release.
 
-The PNG renders (about 9.7 MB) are the biggest binaries in the repository. They are reduced to 256 colours; if more are added, render them smaller (1200 px) before thinking about LFS.
+The PNG renders (about 10.1 MB) are the biggest binaries in the repository; together with the exports (11.9 MB) the generated binaries are about 22 MB, still well under the 50 MB threshold, and the biggest single file is 1.6 MB. They are reduced to 256 colours; if more are added, render them smaller (1200 px) before thinking about LFS.
 
 ## Limits of the model
 
