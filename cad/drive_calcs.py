@@ -4,6 +4,7 @@
 A  board on a centre pivot + lead screw          (docs/variant-a-board-screw.md)
 B  board on a centre pivot + string loop         (docs/variant-b-board-string.md)
 C  single slat on an end pivot + lead screw      (docs/variant-c-slat-bellows.md)
+D  single slat on an end pivot + string winch    (docs/variant-d-slat-string.md)
 Superseded: the first "bellows" idea (full board on an edge hinge, string winch), kept for the record.
 
 All numbers are estimates for a first design; they rank the options, they do not certify them.
@@ -32,14 +33,14 @@ def centre_pivot():
     return m, worst, SAFETY * worst
 
 
-def slat_model(ws=0.12, st=0.018, x_start=-0.04, x_end=0.78, x0=0.38):
+def slat_model(ws=0.12, st=0.018, x_start=-0.04, x_end=0.78, x0=0.38, m_drive=0.06, x_drive=0.76, drive_name="clevis parts"):
     """Gravity torque about the end pivot of layout C at level. Returns dict with masses and torques."""
     m_slat = RHO_PLY * (x_end - x_start) * ws * st
     m_cross = RHO_PLY * 0.048 * 0.024 * 0.24
-    m_clevis = 0.06
+    m_clevis = m_drive
     m_small = 0.10                                   # pads, pegs
     parts = [("drum incl. beads", M_DRUM, x0), ("slat", m_slat, (x_start + x_end) / 2),
-             ("clevis parts", m_clevis, 0.76), ("pads and pegs", m_small, x0), ("cross batten, pivot blocks", m_cross + 0.2, 0.0)]
+             (drive_name, m_clevis, x_drive), ("pads and pegs", m_small, x0), ("cross batten, pivot blocks", m_cross + 0.2, 0.0)]
     t_static = sum(m * x for _, m, x in parts) * g
     t_beads = M_BEADS * (x0 + 0.335 - x0) * g        # all beads moved from the centre to the free-end rim
     t_fric, t_acc = 0.03, 0.08
@@ -107,6 +108,61 @@ def report():
         half = (w - 20) / 2000.0
         out.append(f"      slat {w} mm (pads {w - 20} mm): {half * M_DRUM / M_BEADS * 1000:.0f} mm sideways from the drum centre (rim at 350 mm)")
     out.append(f"   friction needed along the slope at 5 deg: mu >= {math.tan(math.radians(5)):.2f} (rubber pads: 0.5 or more)")
+
+    # ---------------- D: single slat on an end pivot, string winch over a portal pulley
+    out.append("")
+    out.append("D slat on an end pivot, string from a spool at the base over an idler on a portal arm (H = 420 mm) to an eye on the slat at 768 mm")
+    LA = 0.768
+    dd = slat_model(m_drive=0.02, x_drive=LA, drive_name="eye screw, line")
+    for name, mm, x in dd["parts"]:
+        out.append(f"   {name:28s} {mm:5.2f} kg at {x * 1000:4.0f} mm -> {mm * x * g:5.2f} Nm")
+    out.append(f"   tilting mass {dd['m_total']:.2f} kg, static torque {dd['static']:.2f} Nm, beads at the free-end rim +{dd['beads']:.2f} Nm, "
+               f"worst case {dd['worst']:.2f} Nm, design (x{SAFETY}) {dd['design']:.2f} Nm")
+    # line geometry: eye on top of the slat (57 + 7 mm above the axle at level), idler left tangent at x = 784.35, z = 420
+    ZA, H, XT = 180.0, 420.0, 784.35
+    worst_angle = 0.0
+    for tdeg in (-5, 0, 5):
+        t = math.radians(tdeg)
+        ex = LA * 1000 * math.cos(t) - 64 * math.sin(t)
+        ez = ZA + LA * 1000 * math.sin(t) + 64 * math.cos(t)
+        ang = math.degrees(math.atan2(XT - ex, H - ez))
+        worst_angle = max(worst_angle, abs(ang))
+        out.append(f"   line at {tdeg:+d} deg: eye at x={ex:.0f} mm z={ez:.0f} mm, line {math.hypot(XT - ex, H - ez):.0f} mm long to the idler, angle from vertical {ang:.1f} deg")
+    k_ang = 1 / math.cos(math.radians(worst_angle))
+    out.append(f"   line angle factor {k_ang:.3f} (worst angle {worst_angle:.1f} deg)")
+    r = 0.00565
+    # I about the pivot (estimate): drum, slat, pads, eye
+    I = M_DRUM * 0.38 ** 2 + 0.8 * (0.82 ** 2 / 12 + 0.37 ** 2) + 0.10 * 0.38 ** 2 + 0.02 * LA ** 2
+    out.append(f"   inertia about the pivot about {I:.2f} kg m2 (estimate)")
+    travel = 2 * LA * math.sin(math.radians(5))
+    for label, ratio, share in (("1:1 direct, spring none", 1, 0.0), ("2:1 movable pulley on the slat", 2, 0.0),
+                                ("1:1 with a helper spring carrying 50% of the static torque", 1, 0.5),
+                                ("1:1 with a helper spring carrying 70% of the static torque", 1, 0.7)):
+        F_slat = (dd["design"] - share * dd["static"]) / LA * k_ang
+        F_line = F_slat / ratio
+        Ts = F_line * r
+        turns = travel * ratio / (math.pi * 2 * r)
+        v_line = V_MAX * ratio
+        rpm = v_line / r * 60 / (2 * math.pi)
+        storm = OMEGA_STORM * LA * ratio
+        out.append(f"   {label}: force on the line {F_line:.1f} N, spool torque {Ts:.3f} Nm, margin@0.6A {T_HOLD_06 / Ts:.1f}x, @1.0A {T_HOLD_10 / Ts:.1f}x, "
+                   f"worst case without safety factor margin@0.6A {T_HOLD_06 / (Ts / SAFETY):.1f}x; line travel {travel * ratio * 1000:.0f} mm = {turns:.1f} turns; "
+                   f"at {V_MAX * 1000:.0f} mm/s at the slat: {rpm:.0f} rpm, {rpm / 60 * 1600:.0f} microsteps/s at 1/8; storm rate needs {storm * 1000:.0f} mm/s of line = "
+                   f"{storm / r * 60 / (2 * math.pi):.0f} rpm, {storm / r / (2 * math.pi) * 1600:.0f} microsteps/s")
+    Fs = (dd["static"] / LA)
+    out.append(f"   static pull of the slat on the line {Fs:.1f} N; resolution {math.pi * 2 * r / 1600 * 1000:.4f} mm of line per microstep = "
+               f"{math.degrees(math.pi * 2 * r / 1600 / LA):.4f} deg at the slat")
+    f_cog = COGGING / r
+    net = (Fs - f_cog) * LA
+    w = math.sqrt(max(0.0, 2 * net * math.radians(10) / I))
+    out.append(f"   unpowered: cogging gives only {f_cog:.1f} N on the line against {Fs:.1f} N: the slat sinks to the lower stop; "
+               f"from +5 deg it arrives at about {w:.1f} rad/s = {w * LA:.1f} m/s at the free end (estimate, felt stop)")
+    Fstall = T_HOLD_06 / r
+    out.append(f"   stall against the upper stop at 0.6 A: {Fstall:.0f} N on the line = {Fstall * LA:.0f} Nm about the pivot (screw in C: 25 Nm); at 1.0 A {T_HOLD_10 / r:.0f} N")
+    F1 = dd["design"] / LA * k_ang
+    out.append(f"   portal arm load (design, 1:1): both line legs {2 * F1:.0f} N downwards at the idler, about 72 mm from the post: {2 * F1 * 0.072:.1f} Nm at the post joint; top of the arm 456 mm above the base")
+    t_min = dd["static"] - M_BEADS * g * 0.35
+    out.append(f"   line stays taut: gravity torque {t_min:.1f} Nm even with all beads at the pivot-side rim, {t_min / I:.0f} rad/s2 free-fall acceleration of the slat")
 
     # ---------------- superseded first bellows idea
     out.append("")

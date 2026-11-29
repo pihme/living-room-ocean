@@ -6,9 +6,9 @@ A parametric 3D model of the hardware proposals in [`docs/overview.md`](../docs/
 
 | File | Purpose |
 |---|---|
-| `ocean_rig.py` | The model. Parameters are in `P` (A, B) and `PC` (C). Builds the assembly, runs the clash check and writes STEP, STL and GLB. |
+| `ocean_rig.py` | The model. Parameters are in `P` (A, B) and `PC` (C, D). Builds the assembly, runs the clash check and writes STEP, STL and GLB. |
 | `render_blender.py` | Renders the PNG views in `docs/img/3d/` with Blender (Cycles, headless) from the GLB files, with labels. |
-| `drive_calcs.py` | Torque, speed, resolution and force numbers for the three variants. Plain Python. |
+| `drive_calcs.py` | Torque, speed, resolution and force numbers for the four variants. Plain Python. |
 | `export/` | The small committed export set, see below. |
 | `requirements.txt` | Python packages used. |
 
@@ -19,10 +19,11 @@ A parametric 3D model of the hardware proposals in [`docs/overview.md`](../docs/
 | `A` | board on a centre pivot + T8 lead screw | ±12° | [variant A](../docs/variant-a-board-screw.md) |
 | `B` | the same frame, closed string loop on a GT2 spool | ±12° | [variant B](../docs/variant-b-board-string.md) |
 | `C` | one slat 820 × 120 × 18 on an end pivot 180 mm above the base, lead screw at the free end, two drum seat pads, lower stop block, upper stop post and arm | ±5° | [variant C](../docs/variant-c-slat-bellows.md) |
+| `D` | the same slat, axle, pads and stops as C, driven by one string: GT2 spool on a motor plate, idler pulley under a portal arm 456 mm above the base, screw eye on the slat | ±5° | [variant D](../docs/variant-d-slat-string.md) |
 
-The first bellows draft (full board on hinges, string, portal, strut) is **superseded** by C and no longer modelled; its numbers are kept in `drive_calcs.py` for the record.
+The first bellows draft (full board on hinges, string, portal, strut) is **superseded** by C and D and no longer modelled; its numbers are kept in `drive_calcs.py` for the record.
 
-Coordinates in millimetres: X is the long axis (drive side +X), Y along the pivot axis, Z up, origin on the base plate at the pivot axis. A positive tilt lifts the drive side (+X) (in C the free end).
+Coordinates in millimetres: X is the long axis (drive side +X), Y along the pivot axis, Z up, origin on the base plate at the pivot axis. A positive tilt lifts the drive side (+X) (in C and D the free end).
 
 ## Regenerate
 
@@ -30,29 +31,29 @@ Coordinates in millimetres: X is the long axis (drive side +X), Y along the pivo
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r cad/requirements.txt
 
-python cad/ocean_rig.py --all                    # the committed export set (13 files), see below
+python cad/ocean_rig.py --all                    # the committed export set (18 files), see below
 python cad/ocean_rig.py --variant C --tilt -4    # one pose, GLB only
 python cad/ocean_rig.py --variant C --tilt 0 --full   # STEP, STL and GLB of one pose
 python cad/ocean_rig.py --variant C --check      # clash check over the tilt range
 python cad/drive_calcs.py                        # drive numbers
 ```
 
-Options: `--all`, `--variant A|B|C`, `--tilt DEGREES`, `--full`, `--out DIR`, `--check`, `--no-glb`.
+Options: `--all`, `--variant A|B|C|D`, `--tilt DEGREES`, `--full`, `--out DIR`, `--check`, `--no-glb`.
 
-## The committed export set (13 files, 7.5 MB)
+## The committed export set (18 files, 10.9 MB)
 
 The model source is the **source of truth**; the files in `export/` are generated and committed only so that people without Python can look at the model.
 
 | Files | What |
 |---|---|
-| `ocean_rig_A_level`, `ocean_rig_B_level`, `ocean_rig_C_level` as `.step`, `.stl`, `.glb` | 3 variants × 3 formats = **9 files**: STEP (FreeCAD and other CAD tools, with part names and colours), one combined STL (viewable on GitHub), one GLB (colours, Blender) |
-| `ocean_rig_A_tiltp10.glb`, `ocean_rig_B_tiltp10.glb`, `ocean_rig_C_tiltp4.glb`, `ocean_rig_C_tiltm4.glb` | **4 files**: tilted GLB poses that the renders use |
+| `ocean_rig_A_level`, `ocean_rig_B_level`, `ocean_rig_C_level`, `ocean_rig_D_level` as `.step`, `.stl`, `.glb` | 4 variants × 3 formats = **12 files**: STEP (FreeCAD and other CAD tools, with part names and colours), one combined STL (viewable on GitHub), one GLB (colours, Blender) |
+| `ocean_rig_A_tiltp10.glb`, `ocean_rig_B_tiltp10.glb`, `ocean_rig_C_tiltp4.glb`, `ocean_rig_C_tiltm4.glb`, `ocean_rig_D_tiltp4.glb`, `ocean_rig_D_tiltm4.glb` | **6 files**: tilted GLB poses that the renders use |
 
-**3 STEP + 3 STL + 7 GLB = 13 files.** The earlier export had 157 files (16.5 MB): one STL per part (about 47 per variant), `parts.json`, and a STEP, STL and GLB for the level and the tilted pose of each variant. The per-part STLs were dropped because most parts are plain boxes and cylinders, the STEP file already holds every part with its name and colour (open it in FreeCAD and export a single part from there), and the combined STL and GLB carry the whole assembly. The tilted STEP and STL files were dropped because the GLB poses are enough for the renders.
+**4 STEP + 4 STL + 10 GLB = 18 files.** The earlier export had 157 files (16.5 MB): one STL per part (about 47 per variant), `parts.json`, and a STEP, STL and GLB for the level and the tilted pose of each variant. The per-part STLs were dropped because most parts are plain boxes and cylinders, the STEP file already holds every part with its name and colour (open it in FreeCAD and export a single part from there), and the combined STL and GLB carry the whole assembly. The tilted STEP and STL files were dropped because the GLB poses are enough for the renders.
 
 Parts carry the names of the BOM (for example `pivot_rod`, `kp08_block_1`, `slot_clevis_plate_1`, `t8_lead_screw`, `gt2_spool`, `slat`).
 
-The clash check intersects all part pairs at several tilt angles and reports overlaps above 0.5 mm³. The only intended overlap that is ignored is the string on a pulley or in an eye (B). A slat or board resting on the felt of a hard stop at the end of its range is reported, not ignored. C is checked from −5° to +5°, A and B from −12° to +12°.
+The clash check intersects all part pairs at several tilt angles and reports overlaps above 0.5 mm³. The only intended overlap that is ignored is the string on a pulley, a spool or in an eye (B, D). A slat or board resting on the felt of a hard stop at the end of its range is reported, not ignored. C and D are checked from −5° to +5°, A and B from −12° to +12°.
 
 ## Open the files
 
@@ -70,25 +71,25 @@ python cad/render_blender.py                          # all views to docs/img/3d
 python cad/render_blender.py --samples 128 3d-C-04-drive-closeup
 ```
 
-Without the `bpy` module, run it inside Blender: `blender --background --python cad/render_blender.py -- --out docs/img/3d`. The labels are placed from the CAD coordinates in the `VIEWS` list of the script. The script reduces each PNG to a 256-colour palette (about 0.4 MB instead of 1 MB per picture); the 14 pictures take about 6 MB.
+Without the `bpy` module, run it inside Blender: `blender --background --python cad/render_blender.py -- --out docs/img/3d`. The labels are placed from the CAD coordinates in the `VIEWS` list of the script. The script reduces each PNG to a 256-colour palette (about 0.4 MB instead of 1 MB per picture); the 22 pictures take about 9.7 MB. Eight of them are D and the comparison set: the four `3d-cmp-*` pictures use the same camera for all four variants and are embedded in [`docs/overview.md`](../docs/overview.md); the four `3d-D-*` pictures belong to the variant D document.
 
 ## Git LFS: not used, and why
 
 **Decision (a proposal, not an owner decision): no Git LFS for now.** Reasons:
 
-- The generated files are small: 13 files, 7.5 MB, the biggest one 1.3 MB. GitHub recommends objects of about 1 MB and blocks files above 100 MB, so nothing here is near a limit. The repository is small (recommended: under 1 GB).
+- The generated files are small: 18 files, 10.9 MB, the biggest one 1.3 MB. GitHub recommends objects of about 1 MB and blocks files above 100 MB, so nothing here is near a limit. The repository is small (recommended: under 1 GB).
 - LFS has a cost on every clone: LFS bandwidth and storage are metered per account (GitHub Free: 10 GiB each per month, at the time of writing), and each pushed new version of a tracked file counts as storage again. Every clone, CI job and agent checkout that downloads LFS objects counts as bandwidth. For a repository whose agents clone often, that is a cost without a benefit at this size.
 - Plain Git compresses and de-duplicates well enough, and the files change in few commits. PRs are squash-merged, so intermediate versions of the generated files do not reach the history of `main`.
 - GitHub's own advice for programmatically generated files is to keep them out of Git. The source is the generator, so the committed export set is deliberately small and optional.
 
 **When to revisit.** Introduce LFS (`.gitattributes` with `*.step`, `*.stl`, `*.glb`, `*.png` under `docs/img/3d/`) when one of these is true: a single generated file grows above about 5 to 10 MB (for example a finer mesh or a real scanned drum), or the committed generated binaries together exceed about 50 MB, or they change in many commits. Enabling LFS later needs **no history rewrite**: `.gitattributes` affects new commits only, and the old small blobs just stay. (`git lfs migrate` would rewrite history and is not allowed by [`AGENTS.md`](../AGENTS.md).) The cheaper first step is to stop committing the STL and keep STEP and GLB, or to commit no export at all and attach it to a release.
 
-The PNG renders (about 6 MB) are now the biggest binaries in the repository. They are reduced to 256 colours; if more are added, render them smaller (1200 px) before thinking about LFS.
+The PNG renders (about 9.7 MB) are the biggest binaries in the repository. They are reduced to 256 colours; if more are added, render them smaller (1200 px) before thinking about LFS.
 
 ## Limits of the model
 
 - Simplified shapes: the drum is a rim and two skins, the motor a box with a shaft, the electronics are placeholder boxes. Fasteners, wires, the wiring and the pulley teeth are not modelled.
-- The string in B is drawn 1.2 mm thick so that it is visible (real: about 0.3 mm). Stretch, slip and sag are not simulated.
+- The string in B and D is drawn 1.2 mm thick so that it is visible (real: about 0.3 mm). Stretch, slip and sag are not simulated.
 - All angles are working assumptions; stop blocks are placed from the angle parameters.
 - The numbers in `drive_calcs.py` are first estimates to rank options, not a design certificate.
 

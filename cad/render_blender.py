@@ -125,6 +125,44 @@ VIEWS += [
                  ("Slat", (200, 0, 238), (-60, -100))]),
 ]
 
+# Variant D (slat + string) and the four comparison views used in docs/overview.md (same camera for all variants).
+CMP = dict(cam=(1100, -1450, 390), target=(260, 0, 190), lens=38, hide=[])
+VIEWS += [
+    dict(name="3d-cmp-A-board-screw", glb="ocean_rig_A_level.glb", **CMP,
+         labels=[("A: board + lead screw", (0, 0, 237), (-300, -250))]),
+    dict(name="3d-cmp-B-board-string", glb="ocean_rig_B_level.glb", **CMP,
+         labels=[("B: board + string loop", (0, 0, 237), (-300, -250))]),
+    dict(name="3d-cmp-C-slat-screw", glb="ocean_rig_C_level.glb", **CMP,
+         labels=[("C: slat + lead screw", (380, 0, 237), (-300, -250))]),
+    dict(name="3d-cmp-D-slat-string", glb="ocean_rig_D_level.glb", **CMP,
+         labels=[("D: slat + string", (380, 0, 237), (-300, -250))]),
+    dict(name="3d-D-01-iso-level", glb="ocean_rig_D_level.glb", cam=(1380, -1500, 400), target=(450, 0, 230), lens=40, hide=[],
+         labels=[("Ocean drum rests on the slat", (150, -340, 290), (-150, -130)),
+                 ("Slat 820 x 120 x 18", (150, -60, 228), (-170, 110)),
+                 ("Pivot at the slat end", (0, -150, 150), (-190, 40)),
+                 ("Portal arm with idler pulley", (790, -13.5, 420), (-30, -110)),
+                 ("Motor + GT2 winch spool", (801, -13.5, 60), (120, 150)),
+                 ("Base plate 980 x 360", (500, -150, 0), (-100, 130))]),
+    dict(name="3d-D-02-iso-tilt-down", glb="ocean_rig_D_tiltm4.glb", cam=(1380, -1500, 400), target=(450, 0, 230), lens=40, hide=[],
+         labels=[("Free end 4 deg BELOW level: the motor pays out line", (770, -13.5, 190), (-20, -230)),
+                 ("Lower hard stop with felt", (652, 0, 150), (-130, 190)),
+                 ("Line to the winch", (796, -13.5, 240), (140, 40))]),
+    dict(name="3d-D-03-line-path", glb="ocean_rig_D_tiltp4.glb", cam=(1250, -700, 560), target=(790, 0, 300), lens=44,
+         hide=["ocean_drum", "peg_"],
+         labels=[("Idler pulley on the portal arm", (790, -13.5, 420), (-200, -90)),
+                 ("PE line, 0.3 mm", (780, -13.5, 370), (-260, 30)),
+                 ("Screw eye on the slat", (762, -13.5, 305), (-190, 100)),
+                 ("Upper stop post and arm", (770, 90, 300), (110, -60)),
+                 ("Line down to the spool", (796, -13.5, 200), (110, 20)),
+                 ("Portal post 48 x 24", (862, -13.5, 250), (90, -40))]),
+    dict(name="3d-D-04-winch-closeup", glb="ocean_rig_D_level.glb", cam=(1150, -520, 230), target=(800, 0, 100), lens=46,
+         hide=["ocean_drum", "peg_"],
+         labels=[("GT2 spool, line wound about 4 turns", (801, -13.5, 60), (-250, 80)),
+                 ("NEMA 17 behind the vertical plate", (801, 25, 60), (130, 100)),
+                 ("Line up to the idler", (796, -13.5, 200), (120, -60)),
+                 ("Motor foot block", (801, 20, 8), (130, 160))]),
+]
+
 
 def mm(v):
     return Vector((v[0] * 0.001, v[1] * 0.001, v[2] * 0.001))
