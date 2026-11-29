@@ -1,10 +1,10 @@
 # Variant B: board on a centre pivot with a string loop
 
-> **Status: proposal for the owner's decision.** Modelled in `cad/`, calculated, not built, not tested. Documented as an alternative drive. The owner wants to follow [variant C](variant-c-slat-bellows.md) further.
+> **Status: proposal for the owner's decision.** Modelled in `cad/`, calculated, not built, not tested. Documented as an alternative drive. The owner wants to follow the bellows concept further ([variant C](variant-c-slat-bellows.md) with a screw, [variant D](variant-d-slat-string.md) with a string).
 >
 > **TODO before the final design: the tilt angles.** The ±12° hard stops and every pattern amplitude below are **working assumptions** from the first proposal. The owner finds large angles too extreme. The real range is settled with a hand test with the real drum, see [`overview.md`](overview.md), section 6.
 
-Other documents: [overview and comparison](overview.md), [variant A](variant-a-board-screw.md), [variant C](variant-c-slat-bellows.md), [shared electronics and motion patterns](common.md).
+Other documents: [overview and comparison](overview.md), [variant A](variant-a-board-screw.md), [variant C](variant-c-slat-bellows.md), [variant D](variant-d-slat-string.md), [shared electronics and motion patterns](common.md).
 
 ## 1. Summary
 

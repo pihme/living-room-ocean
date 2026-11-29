@@ -8,7 +8,7 @@ Status: concept stage. No hardware has been ordered and there is no firmware yet
 
 Not decided yet. Power comes over USB (a power bank works); a mains adapter is fine too.
 
-The hardware proposals are in [docs/overview.md](docs/overview.md): a comparison of three mechanical variants (A board + lead screw, B board + string loop, C one slat on an end pivot), with one document per variant, drawings and a bill of materials. They are proposals for the owner's decision, not recorded decisions, and the tilt angles are still a TODO. A parametric 3D model of all three variants is in [cad/](cad/README.md).
+The hardware proposals are in [docs/overview.md](docs/overview.md): a comparison of four mechanical variants (A board + lead screw, B board + string loop, C one slat on an end pivot with a lead screw, D the same slat with a string winch), with one document per variant, drawings and a bill of materials. They are proposals for the owner's decision, not recorded decisions, and the tilt angles are still a TODO. A parametric 3D model of all four variants is in [cad/](cad/README.md).
 
 ## Getting started
 

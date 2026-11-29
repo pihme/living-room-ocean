@@ -1,12 +1,12 @@
 # Variant C: one slat on an end pivot ("bellows")
 
-> **Status: proposal for the owner's decision.** Nothing is ordered or built. This is the variant the owner wants to follow further (29 Nov 2026). It is not a recorded decision (see [`AGENTS.md`](../AGENTS.md), "Do not invent").
+> **Status: proposal for the owner's decision.** Nothing is ordered or built. The owner wants to follow the bellows concept further (29 Nov 2026); he had meant it with a string, which is [variant D](variant-d-slat-string.md). C, the same slat with a lead screw, stays documented. Neither is a recorded decision (see [`AGENTS.md`](../AGENTS.md), "Do not invent").
 >
 > **TODO before the final design: the tilt angles.** Every angle in this document (hard stops ±5°, software limits ±4°) is a **working assumption**. The real range is settled with a hand test with the real drum on a slat, see section 8 and [`overview.md`](overview.md), section 6.
 >
 > **This page replaces the first bellows draft** (full board on two butt hinges, portal, top pulley, string, gas strut). That draft is superseded, see section 2.
 
-Other documents: [overview and comparison](overview.md), [variant A](variant-a-board-screw.md), [variant B](variant-b-board-string.md), [shared electronics and motion patterns](common.md).
+Other documents: [overview and comparison](overview.md), [variant A](variant-a-board-screw.md), [variant B](variant-b-board-string.md), [variant D](variant-d-slat-string.md) (the same slat with a string), [shared electronics and motion patterns](common.md).
 
 ## 1. Summary
 
@@ -135,7 +135,7 @@ Source: [`cad/drive_calcs.py`](../cad/drive_calcs.py). The beads do not travel s
 
 - **The drive is variant A's** (NEMA 17 on rubber dampers, flexible coupler, T8 screw 250 mm, carriage with brass nut, slot clevis). It stands **outboard of the free end** at X = 800. A drive beside the slat at mid-lever would poke through the drum's lower skin. The pin sits at lever 760 mm.
 - **Slot clevis.** The pin moves on a circle of radius 760 mm; at ±5° the sideways shift is only 760 × (1 − cos 5°) = **2.9 mm**. The 20 mm slot (A: 35 mm) has a large reserve.
-- **Why not a string.** A string can only pull. To lift the free end it would need a portal with a top pulley and a lifting aid, which is exactly what made the first draft complicated. The screw is the simplest drive without soldering that works with a slat on a single axle.
+- **Why a screw here, and the string version.** A string can only pull. To lift the free end it needs a portal with a top pulley over the free end. The screw needs none, so it was the first choice for C. The string version of the same slat is documented as [variant D](variant-d-slat-string.md): it needs a tall portal (456 mm) and has a thinner motor reserve, but saves the screw group.
 - **Hard stops.** A lower block (felt pad) and an upper post with an arm (felt pad) stop the slat at the assumed ±5°. The stop heights follow from the angle parameter (`PC["tilt_lo"]`, `PC["tilt_hi"]` in [`cad/ocean_rig.py`](../cad/ocean_rig.py)); when the angle changes, the stops must be cut again. Software limits sit 1° inside (about 13 mm at the pin), enough, unlike the 0.1° margin found in variant A.
 - **Endstops.** Two endstop modules, one near each stop, as in A; or sensorless homing with the TMC2209 (see [common.md](common.md)). At a stall at 0.6 A the screw pushes with about 33 N at the pin, i.e. about 25 Nm about the axle; at 1.0 A about 42 Nm. The felt pads and wooden stops take that, but the stop posts must be screwed and glued well.
 

@@ -1,10 +1,10 @@
 # Variant A: board on a centre pivot with a lead screw
 
-> **Status: proposal for the owner's decision.** No part has been ordered, nothing has been built, and no stack, controller or motor is decided yet (see [`AGENTS.md`](../AGENTS.md), "Do not invent"). This is the worked-out first proposal (version 2 of the concept: 902 g drum, board allowed under the drum). It is documented as a reference and a fallback. The owner wants to follow [variant C](variant-c-slat-bellows.md) further.
+> **Status: proposal for the owner's decision.** No part has been ordered, nothing has been built, and no stack, controller or motor is decided yet (see [`AGENTS.md`](../AGENTS.md), "Do not invent"). This is the worked-out first proposal (version 2 of the concept: 902 g drum, board allowed under the drum). It is documented as a reference and a fallback. The owner wants to follow the bellows concept further ([variant C](variant-c-slat-bellows.md) with a screw, [variant D](variant-d-slat-string.md) with a string).
 >
 > **TODO before the final design: the tilt angles.** The ±12° hard stops and every pattern amplitude below are **working assumptions** from the first proposal. The owner finds large angles too extreme. The real range is settled with a hand test with the real drum, see [`overview.md`](overview.md), section 6.
 
-Other documents: [overview and comparison](overview.md), [variant B](variant-b-board-string.md), [variant C](variant-c-slat-bellows.md), [shared electronics and motion patterns](common.md).
+Other documents: [overview and comparison](overview.md), [variant B](variant-b-board-string.md), [variant C](variant-c-slat-bellows.md), [variant D](variant-d-slat-string.md), [shared electronics and motion patterns](common.md).
 
 ## 1. Summary
 

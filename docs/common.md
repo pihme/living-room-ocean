@@ -1,6 +1,6 @@
 # Shared parts: electronics, power, motion patterns, homing
 
-> **Status: proposal for the owner's decision.** Nothing is ordered or built. These parts are common to all three variants ([A](variant-a-board-screw.md), [B](variant-b-board-string.md), [C](variant-c-slat-bellows.md)); the overview is in [`overview.md`](overview.md).
+> **Status: proposal for the owner's decision.** Nothing is ordered or built. These parts are common to all four variants ([A](variant-a-board-screw.md), [B](variant-b-board-string.md), [C](variant-c-slat-bellows.md), [D](variant-d-slat-string.md)); the overview is in [`overview.md`](overview.md).
 
 ## 1. Motor and driver noise (why a TMC2209)
 
@@ -67,7 +67,7 @@ For sensorless homing instead of endstops (variant B, optionally the others; sec
 | Storm | ±4…5°, amplitude and rhythm drift | period 3.5–4.5 s | restless and dense |
 | Random sea state | random targets, random durations | seconds to minutes | most natural for continuous play |
 
-**These amplitudes are working assumptions from the first proposal and belong to variant A (lever 400 mm). The tilt angles are a TODO** (hand test, [`overview.md`](overview.md), section 6). For variant C the usable amplitude is smaller (hard stops ±5° assumed, screw speed limit at the 760 mm lever, see [variant C, section 4](variant-c-slat-bellows.md)), so the patterns have to be scaled down there.
+**These amplitudes are working assumptions from the first proposal and belong to variant A (lever 400 mm). The tilt angles are a TODO** (hand test, [`overview.md`](overview.md), section 6). For variants C and D the usable amplitude is smaller (hard stops ±5° assumed, lever 0.76 m). In C the screw speed limit also applies, see [variant C, section 4](variant-c-slat-bellows.md). D has no screw: its spool would need about 188 rpm (about 5000 microsteps/s at 1/8) for the storm rate, which the driver can do, but the 60 mm/s working limit is kept until tested ([variant D, section 4](variant-d-slat-string.md)). The patterns have to be scaled down there.
 
 Rules for the firmware (all patterns): smooth acceleration (cosine profile), a **speed limit of about 60 mm/s at the pin**, and homing at every start. Storms are fast through a *small* angle, not a big one, because the lever arm is long. Stage 1 plays a long autonomous programme: it starts with the random sea state, adds surf and swell phases and returns to calm. It needs no button.
 
@@ -118,6 +118,7 @@ Wi-Fi control from the phone needs no extra hardware: the ESP32 serves a small w
 - StallGuard needs **tuning** (threshold register, minimum speed) and works **above a minimum speed**. StallGuard is known to be less reliable at low speed and low current. Homing therefore runs at a moderate speed and, if necessary, a higher current than normal operation (to be tested).
 - The stop must be **padded** (felt as in the model) and the homing speed low, so the bump is soft. At a stall the motor can pull with its full holding torque: about 0.14 Nm at 0.6 A is **25 N on the line** (spool Ø 11.3 mm) and 7 Nm at the stop, which wood and felt take easily. The line (0.3 mm braided PE, a breaking load of the order of 10 kg) stays well below its limit. The tension spring in the loop must be stiff or have a limited stroke, otherwise it absorbs the stall.
 - A screw drive can use StallGuard in the same way. The point is the missing switch, not the string.
+- In variant D the line can only pull, so a stall is possible only at the **upper** stop; at the lower stop the line goes slack and nothing is felt. Homing therefore runs against the upper stop. At 0.6 A the stall pulls about 25 N on the line, which the slat transmits as about 19 Nm at the stop (lever 0.77 m). Stops and felt must be built for that.
 - With the lead screw (variants A and C) the drive pushes and pulls, so a stall is possible at both stops. At 0.6 A the screw pushes with about 33 N at the pin: about 13 Nm at the stop in variant A (lever 0.40 m), about 25 Nm in variant C (lever 0.76 m). Stops and felt must be built for that.
 - Fallback: keep the two endstop modules (6 €, 2 GPIO) and use StallGuard only as a safety net. Whether the one-time bump at each start is acceptable acoustically is for the owner to judge.
 
