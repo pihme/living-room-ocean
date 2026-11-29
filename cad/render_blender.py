@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Render PNG views of the glTF assemblies with Blender (Cycles, CPU, headless).
+
+Works with the `bpy` pip module (`pip install bpy`) or inside Blender:
+    blender --background --python cad/render_blender.py -- --out docs/img/3d
+"""
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+OUT = os.path.join(HERE, "..", "docs", "img", "3d")
+SAMPLES = 48
+for i, a in enumerate(argv):
+    if a == "--out":
+        OUT = argv[i + 1]
+    if a == "--samples":
+        SAMPLES = int(argv[i + 1])
+os.makedirs(OUT, exist_ok=True)
+
+# Views. Positions and targets are in CAD millimetres (X long axis, Y pivot axis, Z up).
+# hide = name prefixes of parts to hide (cut-away views).
+VIEWS = [
+    dict(name="3d-A-01-iso-level", glb="A/ocean_rig_A_level.glb", cam=(1150, -1050, 760), target=(60, 0, 150), lens=42, hide=[],
+         labels=[("Ocean drum (simplified)", (-200, 300, 300), (-190, -150)),
+                 ("Board 740 x 740 x 8", (-360, -250, 237), (-110, 20)),
+                 ("Base plate 820 x 360", (-300, -150, 0), (-150, 150)),
+                 ("Upright (2x)", (0, -150, 60), (-210, 90)),
+                 ("T8 lead screw", (440, 0, 250), (120, -110)),
+                 ("Electronics box (placeholder)", (260, -160, 40), (-40, 130))]),
+    dict(name="3d-A-02-iso-tilt10", glb="A/ocean_rig_A_tiltp10.glb", cam=(1150, -1050, 760), target=(60, 0, 170), lens=42, hide=[],
+         labels=[("Board tilted +10 deg (drive side up)", (-300, -330, 290), (-120, -70)),
+                 ("Carriage follows the nut", (440, 0, 275), (100, -100)),
+                 ("Hard stop with felt", (290, 0, 100), (-80, 130))]),
+    dict(name="3d-A-03-frame-no-board", glb="A/ocean_rig_A_level.glb", cam=(1100, -1250, 900), target=(120, 0, 160), lens=34,
+         hide=["board", "anti_slip_mat", "ocean_drum", "peg_"],
+         labels=[("S2 batten 720 (center)", (250, 0, 217), (-60, -190)),
+                 ("S1a / S1b batten 96", (0, -90, 217), (-190, 130)),
+                 ("S3 stiffener 560", (-200, -250, 217), (-250, 120)),
+                 ("Pivot rod 8 x 330 + KP08 blocks", (0, -100, 190), (-30, 190)),
+                 ("Slot clevis", (400, -20, 185), (60, -120))]),
+    dict(name="3d-A-04-drive-clevis-closeup", glb="A/ocean_rig_A_tiltp10.glb", cam=(690, -430, 290), target=(425, 0, 205), lens=48,
+         hide=["board", "anti_slip_mat", "ocean_drum", "peg_"],
+         labels=[("S2 batten end", (330, -24, 270), (-90, -110)),
+                 ("Slot clevis plate (35 x 7 slot)", (400, -23.5, 240), (-200, -60)),
+                 ("M6 cross pin", (400, -30, 255), (-30, -120)),
+                 ("Carriage block", (440, -14.5, 270), (140, -120)),
+                 ("Brass flange nut", (440, 0, 271), (130, -170)),
+                 ("T8 lead screw", (440, 0, 190), (150, 80))]),
+    dict(name="3d-A-05-pivot-closeup", glb="A/ocean_rig_A_level.glb", cam=(650, -520, 175), target=(0, 0, 190), lens=40,
+         hide=["board", "anti_slip_mat", "ocean_drum", "peg_", "batten_s3", "hard_stop", "felt_pad", "endstop", "slot_clevis",
+               "clevis_cap", "carriage", "m6_", "brass", "t8_", "flexible", "nema", "motor_mount", "rubber_damper",
+               "power_box", "electronics_box"],
+         labels=[("Pivot rod 8 mm x 330 mm", (0, 105, 190), (-60, -170)),
+                 ("Shaft collar (2x)", (0, -133, 190), (-200, 120)),
+                 ("KP08 pillow block (2x)", (0, -72, 178), (-60, 170)),
+                 ("Upright (2x), 300 apart", (0, 150, 120), (60, 150)),
+                 ("S1a / S1b batten", (0, 60, 205), (90, -120)),
+                 ("S2 batten", (-200, 0, 217), (-60, -100))]),
+]
+
+HIDE_BOARD = ["board", "anti_slip_mat", "ocean_drum", "peg_"]
+VIEWS += [
+    dict(name="3d-B-01-iso-level", glb="B/ocean_rig_B_level.glb", cam=(1150, -1050, 760), target=(0, 0, 150), lens=42, hide=[],
+         labels=[("Board (same as variant A)", (-360, -250, 237), (-110, 20)),
+                 ("Ocean drum", (-200, 300, 300), (-190, -150)),
+                 ("Upright (2x)", (0, -150, 60), (-210, 90)),
+                 ("Base plate", (-300, -150, 0), (-150, 150)),
+                 ("Stop with felt under S3 (4x)", (270, -250, 100), (0, 160))]),
+    dict(name="3d-B-02-loop-overview", glb="B/ocean_rig_B_tiltp10.glb", cam=(900, -1250, 760), target=(0, 0, 130), lens=40,
+         hide=HIDE_BOARD,
+         labels=[("S2 batten, tilted +10 deg", (-150, 0, 187), (-150, -110)),
+                 ("PE line: one closed loop, both legs pull the batten", (0, -13.5, 54), (-120, 190)),
+                 ("NEMA 17 + GT2 spool", (284, 25, 60), (150, 110)),
+                 ("Idler pulley + tension spring", (-290, -13, 60), (-150, 150)),
+                 ("Pivot rod + KP08", (0, 40, 190), (-60, -190))]),
+    dict(name="3d-B-03-drive-closeup", glb="B/ocean_rig_B_level.glb", cam=(640, -420, 250), target=(284, -10, 130), lens=46,
+         hide=HIDE_BOARD,
+         labels=[("GT2-16 spool (3 wraps)", (284, -18, 60), (-200, 90)),
+                 ("NEMA 17 on plate", (284, 10, 60), (140, 110)),
+                 ("PE line", (287, -13.5, 130), (-150, -60)),
+                 ("Screw eye on S2", (290, -13.5, 200), (110, -90)),
+                 ("S2 batten end", (330, -13, 215), (160, 10))]),
+    dict(name="3d-B-04-idler-closeup", glb="B/ocean_rig_B_level.glb", cam=(-640, -420, 250), target=(-284, -10, 130), lens=46,
+         hide=HIDE_BOARD,
+         labels=[("GT2 idler on bracket", (-284, -18, 60), (60, 120)),
+                 ("Tension spring", (-290, -13.5, 160), (-190, -60)),
+                 ("PE line", (-288, -13.5, 110), (-210, 40)),
+                 ("Screw eye on S2", (-290, -13.5, 200), (-90, -110))]),
+    dict(name="3d-C-01-iso-level", glb="C/ocean_rig_C_level.glb", cam=(1050, -1100, 800), target=(30, 0, 150), lens=42, hide=[],
+         labels=[("Board, edge hinge (left)", (-330, -300, 160), (-140, 80)),
+                 ("Piano hinge (2x)", (-342, -150, 151), (-200, 150)),
+                 ("Far-edge batten", (370, -300, 165), (140, 140)),
+                 ("Winch spool on NEMA 17", (440, 0, 60), (170, 110)),
+                 ("Top pulley on portal", (417, 0, 340), (80, -100))]),
+    dict(name="3d-C-02-iso-tilt8", glb="C/ocean_rig_C_tiltp8.glb", cam=(1050, -1100, 800), target=(30, 0, 200), lens=42, hide=[],
+         labels=[("Far edge lifted +8 deg", (370, -300, 240), (130, -100)),
+                 ("Single PE line: winch pulls up, gravity pulls down", (417, 0, 330), (-60, -130)),
+                 ("Counter-assist (gas strut)", (370, 60, 80), (120, 100))]),
+    dict(name="3d-C-03-winch-closeup", glb="C/ocean_rig_C_level.glb", cam=(960, -640, 420), target=(410, 0, 190), lens=46,
+         hide=HIDE_BOARD,
+         labels=[("Top pulley", (417, -13.5, 340), (-150, -100)),
+                 ("PE line", (410, -13.5, 270), (-200, 0)),
+                 ("Screw eye", (388, -13.5, 181), (-200, 70)),
+                 ("Upper stop + felt", (380, -100, 312), (-60, -140)),
+                 ("Spool", (440, -18, 60), (140, 60)),
+                 ("Counter-assist (gas strut)", (370, 60, 80), (150, 120))]),
+    dict(name="3d-C-04-hinge-closeup", glb="C/ocean_rig_C_tiltp8.glb", cam=(-760, -700, 130), target=(-345, -120, 155), lens=40,
+         hide=["board", "ocean_drum", "peg_", "anti_slip_mat"],
+         labels=[("Piano hinge (2x), knuckle on the pivot line", (-342, -150, 150), (-150, 110)),
+                 ("Hinge post (2x)", (-345, -150, 60), (-130, 90)),
+                 ("Hinge-edge batten", (-340, -250, 165), (-60, -130))]),
+]
+
+
+def mm(v):
+    return Vector((v[0] * 0.001, v[1] * 0.001, v[2] * 0.001))
+
+
+def to_gltf_space(v):
+    """CAD millimetres (Z up) to the Blender scene the glTF importer builds (metres, Z up)."""
+    return mm(v)
+
+
+def look_at(obj, target):
+    t = Vector(target) if not isinstance(target, Vector) else target
+    d = t - obj.location
+    obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+
+def draw_labels(view, sc, cam_obj):
+    """Draw leader-line labels onto the rendered PNG (Pillow)."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from PIL import Image, ImageDraw, ImageFont
+
+    path = sc.render.filepath
+    img = Image.open(path).convert("RGB")
+    W, H = img.size
+    d = ImageDraw.Draw(img)
+    font = None
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf"):
+        try:
+            font = ImageFont.truetype(f, 20)
+            break
+        except OSError:
+            pass
+    if font is None:
+        font = ImageFont.load_default()
+    placed = []
+    for text, pt, (dx, dy) in view["labels"]:
+        co = world_to_camera_view(sc, cam_obj, to_gltf_space(pt))
+        ax, ay = co.x * W, (1 - co.y) * H
+        l, t_, r, b = d.textbbox((0, 0), text, font=font)
+        w, h = r - l + 14, b - t_ + 10
+        bx = min(max(ax + dx - w / 2, 6), W - w - 6)
+        by = min(max(ay + dy, 6), H - h - 6)
+        for _ in range(40):  # nudge down while overlapping an earlier label
+            if any(not (bx + w < px or px + pw < bx or by + h < py or py + ph < by) for px, py, pw, ph in placed):
+                by += h + 6
+            else:
+                break
+        by = min(by, H - h - 6)
+        placed.append((bx, by, w, h))
+        cx, cy = min(max(ax, bx), bx + w), min(max(ay, by), by + h)
+        d.line([(cx, cy), (ax, ay)], fill=(0, 0, 0), width=2)
+        d.ellipse([ax - 5, ay - 5, ax + 5, ay + 5], fill=(255, 255, 255), outline=(0, 0, 0), width=2)
+        d.rectangle([bx, by, bx + w, by + h], fill=(255, 255, 255), outline=(0, 0, 0), width=2)
+        d.text((bx + 7 - l, by + 5 - t_), text, font=font, fill=(0, 0, 0))
+    img.save(path)
+
+
+def render(view):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "export", view["glb"]))
+    for o in list(bpy.data.objects):
+        if any(o.name.startswith(h) for h in view["hide"]):
+            bpy.data.objects.remove(o, do_unlink=True)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = SAMPLES
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = 1500, 950
+    sc.render.film_transparent = False
+    sc.view_settings.view_transform = "Standard"
+    w = bpy.data.worlds.new("w")
+    sc.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (0.60, 0.65, 0.72, 1)
+    bg.inputs[1].default_value = 0.45
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0.1, 0, -0.016))
+    fl = bpy.context.object
+    m = bpy.data.materials.new("floor")
+    m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.55, 0.57, 0.60, 1)
+    m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    fl.data.materials.append(m)
+    sun = bpy.data.lights.new("sun", "SUN")
+    sun.energy = 1.6
+    sun.angle = math.radians(8)
+    so = bpy.data.objects.new("sun", sun)
+    sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(50), math.radians(10), math.radians(35))
+    area = bpy.data.lights.new("fill", "AREA")
+    area.energy = 40
+    area.size = 3
+    ao = bpy.data.objects.new("fill", area)
+    sc.collection.objects.link(ao)
+    ao.location = (-1.5, -1.5, 1.8)
+    look_at(ao, Vector((0.2, 0, 0.2)))
+    cam = bpy.data.cameras.new("cam")
+    cam.lens = view["lens"]
+    cam.clip_start, cam.clip_end = 0.01, 20
+    co = bpy.data.objects.new("cam", cam)
+    sc.collection.objects.link(co)
+    co.location = to_gltf_space(view["cam"])
+    look_at(co, to_gltf_space(view["target"]))
+    sc.camera = co
+    sc.render.filepath = os.path.join(OUT, view["name"] + ".png")
+    bpy.ops.render.render(write_still=True)
+    bpy.context.view_layer.update()
+    draw_labels(view, sc, co)
+    print("rendered", sc.render.filepath)
+
+
+only = [a for a in argv if a.startswith("3d-")]
+for v in VIEWS:
+    if not only or v["name"] in only:
+        render(v)
