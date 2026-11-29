@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
-"""Parametric 3D assembly of the Living Room Ocean rig (concept v2, see docs/concept.md).
+"""Parametric 3D assembly of the Living Room Ocean rig (see docs/overview.md and the variant documents).
 
-Coordinate system (mm): X = long axis of the S2 batten (drive side is +X),
+Coordinate system (mm): X = long axis of the board battens (A, B) or of the slat (C), drive side is +X,
 Y = along the pivot axis, Z = up, origin on the base plate top at the pivot axis.
 
-The board group tilts about the pivot axis (Y direction, 190 mm above the base).
-Positive tilt = drive side (+X) goes UP, as in docs/img/01-side-view.svg.
+Positive tilt = drive side (+X) goes UP. All angles are working assumptions, not decisions.
 
-Variants (docs/concept.md, section 10):
-    A  centre pivot + T8 lead screw (the proposal)            tilt range +-12 deg
-    B  centre pivot + closed string loop on a GT2 spool       tilt range +-12 deg
-    C  edge hinge ("bellows") + single string winch           tilt range -4.5 .. +10.5 deg
+Variants:
+    A  board on a centre pivot + T8 lead screw                (docs/variant-a-board-screw.md)
+    B  board on a centre pivot + closed string loop           (docs/variant-b-board-string.md)
+    C  single slat on an end pivot ("bellows") + lead screw   (docs/variant-c-slat-bellows.md)
 
 Usage (inside a Python environment with `cadquery`, `trimesh`, `numpy`):
-    python cad/ocean_rig.py                          # variant A, level, writes cad/export/A/
-    python cad/ocean_rig.py --variant B --tilt 10    # string loop, tilted +10 deg
-    python cad/ocean_rig.py --variant C --tilt 8
+    python cad/ocean_rig.py --all                    # regenerate the committed exports (see cad/README.md)
+    python cad/ocean_rig.py --variant C --tilt -4    # one pose, GLB only
+    python cad/ocean_rig.py --variant C --tilt 0 --full   # STEP + STL + GLB of one pose
     python cad/ocean_rig.py --variant A --check      # clash check over the tilt range
 """
 import argparse
-import json
 import math
 import os
 import sys
@@ -28,7 +26,7 @@ import cadquery as cq
 from cadquery import Vector
 
 # --------------------------------------------------------------------------
-# Parameters (all lengths in mm). Values come from docs/concept.md.
+# Parameters (all lengths in mm). Values come from docs/variant-a-board-screw.md (A, B) and docs/variant-c-slat-bellows.md (C).
 # --------------------------------------------------------------------------
 P = dict(
     tilt_deg=0.0,            # board tilt, + = drive side up
@@ -108,16 +106,16 @@ def pin_height(p, tilt):
 
 
 VARIANTS = {
-    "A": "centre pivot + lead screw (concept v2)",
+    "A": "centre pivot + lead screw",
     "B": "centre pivot + string (two legs on one spool, sensorless homing)",
-    "C": "edge hinge + single string (winch lifts, gravity lowers, counter-spring)",
+    "C": "single slat on an end pivot (bellows) + lead screw at the free end",
 }
 
 
 def build(tilt_deg=0.0, variant="A", **over):
     """Return the list of parts of one design variant at a given board tilt (degrees)."""
     if variant == "C":
-        return build_edge_string(tilt_deg, **over)
+        return build_slat(tilt_deg, **over)
     return build_centre(tilt_deg, drive="screw" if variant == "A" else "string", **over)
 
 
@@ -358,93 +356,149 @@ def add_string_drive(add, p, tilt_deg):
 
 
 # --------------------------------------------------------------------------
-# Variant C: edge hinge + single string
+# Variant C: single slat on an end pivot ("bellows"), lead screw at the free end
 # --------------------------------------------------------------------------
-C_RANGE = (-4.5, 10.5)       # hard-stop angles (deg); software limits are 1 deg inside
+# All angles are WORKING ASSUMPTIONS, not decisions: the real tilt range is a TODO that is settled with a
+# hand test (docs/overview.md). The pivot is mounted high enough that the free end can go below level.
+PC = dict(
+    ZA=180.0,                       # pivot axis height above the base (raised so the slat can go below level)
+    x_start=-40.0, x_end=780.0,     # slat extent along X (pivot at x = 0, free end towards +X)
+    ws=120.0, st=18.0,              # slat width (Y) and thickness
+    x0=380.0,                       # drum centre along the slat
+    pad_t=8.0, pad_x=28.0,          # drum seat pads (rubber/felt) at both rim contact zones
+    LP=760.0, LS=800.0,             # clevis pin and screw axis X
+    clevis_x=(730.0, 790.0), clevis_cap_x=(730.0, 775.0),
+    slot_len=20.0, slot_w=7.0, slot_dz=-5.0,
+    tilt_lo=-5.0, tilt_hi=5.0,      # hard-stop angles (deg), working assumption
+    cross_y=120.0,                  # half length of the pivot cross batten
+)
 
 
-def build_edge_string(tilt_deg=0.0, **over):
-    xh, zh = -345.0, 150.0
-    zb = zh + 3.0                          # underside of the frame battens
-    zt = zb + 24.0                         # top of the battens
-    ys = -13.5
+def slat_z(p, x, tilt_deg, rel):
+    """World Z of the point at slat coordinate x and height `rel` above the slat underside (level), tilt about (0, ZA)."""
+    a = math.radians(tilt_deg)
+    return p["ZA"] + x * math.sin(a) + (39.0 + rel) * math.cos(a)
+
+
+def build_slat(tilt_deg=0.0, **over):
+    p = dict(P)
+    p.update(PC)
+    p.update(over)
+    ZA, LP, LS = p["ZA"], p["LP"], p["LS"]
+    ws, st, x0 = p["ws"], p["st"], p["x0"]
     parts = []
 
     def add(pid, label, shape, color, group):
         parts.append(Part(pid, label, shape, COL[color] if isinstance(color, str) else color, group))
 
-    def uz(x, phi, rel=3.0):               # world z of a point on the frame at board x, rel mm above the axis
-        a = math.radians(phi)
-        return zh + (x - xh) * math.sin(a) + rel * math.cos(a)
-
-    # ---- fixed ----
-    add("base_plate", "Base plate 900 x 360 x 12 (plywood)", box(-400, 500, -180, 180, -12, 0), "base", "fixed")
-    for i, (fx, fy) in enumerate([(-380, -160), (-380, 160), (480, -160), (480, 160)], 1):
+    # ---- fixed group ----
+    add("base_plate", "Base plate 980 x 360 x 12 (plywood)", box(-80, 900, -180, 180, -12, 0), "base", "fixed")
+    for i, (fx, fy) in enumerate([(-60, -160), (-60, 160), (880, -160), (880, 160)], 1):
         add(f"rubber_foot_{i}", "Rubber foot", cyl("z", fx, fy, 15, -16, -12), "rubber", "fixed")
-    for i, sy in enumerate((150, -150), 1):
-        add(f"hinge_post_{i}", "Hinge post 48 x 48 x 145", box(xh - 24, xh + 24, sy - 24, sy + 24, 0, 145), "wood", "fixed")
-        hinge_fixed = fuse(box(xh - 24, xh - 3, sy - 24, sy + 24, 145, 147), cyl("y", xh, zh, 3.0, sy - 24, sy + 24))
-        add(f"hinge_{i}_base_leaf", "Butt hinge, leaf on the post (with barrel)", hinge_fixed, "steel", "fixed")
-    # lower stop pads under the far-edge batten (y = +-250)
-    phi_lo, phi_hi = C_RANGE
-    zpad = uz(370, phi_lo)
-    for i, sy in enumerate((250, -250), 1):
-        add(f"hard_stop_low_{i}", "Lower hard stop block", box(358, 382, sy - 12, sy + 12, 0, zpad - 3), "wood", "fixed")
-        add(f"felt_pad_low_{i}", "Felt pad", box(358, 382, sy - 12, sy + 12, zpad - 3, zpad), "felt", "fixed")
-    # portal: two posts with an axle for the top pulley and two upper-stop arms
-    for i, sy in enumerate((100, -100), 1):
-        add(f"portal_post_{i}", "Portal post 24 x 24 x 360", box(428, 452, sy - 12, sy + 12, 0, 360).cut(cyl("y", 440, 345, 2.6, sy - 20, sy + 20)), "wood", "fixed")
-        ztop = zh + (394 - xh) * math.sin(math.radians(phi_hi)) + 27 * math.cos(math.radians(phi_hi))
-        add(f"upper_stop_arm_{i}", "Upper stop arm", box(368, 428, sy - 12, sy + 12, ztop + 3, ztop + 18), "wood", "fixed")
-        add(f"felt_pad_up_{i}", "Felt pad", box(368, 392, sy - 12, sy + 12, ztop, ztop + 3), "felt", "fixed")
-    add("top_axle", "M5 axle bolt with the top pulley", cyl("y", 440, 345, 2.5, -118, 118), "pin", "fixed")
-    add("gt2_top_pulley", "GT2 16T idler pulley (top)", gt2_pulley(440, ys, 345), "steel", "fixed")
-    # winch at the base
-    motor_on_plate(add, 440.0, 60.0)
-    add("gt2_spool", "GT2 16T pulley used as spool", gt2_pulley(440.0, ys, 60.0), "steel", "fixed")
-    add("electronics_box", "Electronics box (placeholder: ESP32, TMC2209, breadboard)", box(-250, -30, -160, -50, 0, 40), "blue", "fixed")
-    add("power_box", "Power box (placeholder: PD adapter, buck, DC jack)", box(-250, -30, 60, 160, 0, 40), "orange", "fixed")
-    add("counter_spring_anchor", "Counter-assist base block", box(358, 382, 48, 72, 0, 10), "wood", "fixed")
+    uw, ut = p["upright_w"], p["upright_t"]
+    for i, sy in enumerate((p["upright_y"], -p["upright_y"]), 1):
+        u = box(-uw / 2, uw / 2, sy - ut / 2, sy + ut / 2, 0, ZA + 10).cut(
+            cyl("y", 0, ZA, p["rod_d"] / 2 + 0.1, sy - ut, sy + ut))
+        add(f"upright_{i}", "Upright 48 x 24 x 190 (batten)", u, "wood", "fixed")
+    rl = p["rod_len"]
+    add("pivot_rod", "Pivot rod, 8 mm steel, 330 mm", cyl("y", 0, ZA, p["rod_d"] / 2, -rl / 2, rl / 2), "steel", "fixed")
+    cw = p["collar_w"]
+    for i, sy in enumerate((p["collar_y"], -p["collar_y"]), 1):
+        c = cyl("y", 0, ZA, p["collar_d"] / 2, sy - cw / 2, sy + cw / 2).cut(cyl("y", 0, ZA, p["rod_d"] / 2, sy - cw, sy + cw))
+        add(f"shaft_collar_{i}", "Shaft collar 8 mm", c, "collar", "fixed")
 
-    # ---- tilting group ----
+    # stops: lower block under the slat, upper post with an arm over the slat tail
+    th_lo, th_hi = p["tilt_lo"], p["tilt_hi"]
+    xl0, xl1 = 640.0, 664.0
+    zlo = slat_z(p, xl1, th_lo, 0.0)
+    add("hard_stop_low", "Lower hard stop block (wood)", box(xl0, xl1, -24, 24, 0, zlo - p["felt_t"]), "wood", "fixed")
+    add("felt_pad_low", "Felt pad", box(xl0, xl1, -24, 24, zlo - p["felt_t"], zlo), "felt", "fixed")
+    xa0, xa1 = 756.0, p["x_end"]
+    zhi = slat_z(p, xa1, th_hi, st)
+    add("upper_stop_post", "Upper stop post 24 x 24 (batten)", box(752, 776, 76, 100, 0, zhi + p["felt_t"]), "wood", "fixed")
+    add("upper_stop_arm", "Upper stop arm 24 x 80 x 15", box(xa0, xa1, 20, 100, zhi + p["felt_t"], zhi + p["felt_t"] + 15), "wood", "fixed")
+    add("felt_pad_up", "Felt pad", box(xa0, xa1, 20, 76, zhi, zhi + p["felt_t"]), "felt", "fixed")
+    add("endstop_module_1", "Endstop module (lower)", box(664, 678, -9, 9, zlo - 30, zlo - 14), "dark", "fixed")
+    add("endstop_module_2", "Endstop module (upper)", box(758, 776, 62, 76, zhi - 44, zhi - 28), "dark", "fixed")
+
+    # drive module: same parts as variant A, at the free end
+    mp = (LS - 60, LS + 60, -45, 45, 45, 53)
+    add("motor_mount_plate", "Motor mount plate", box(*mp).cut(cyl("z", LS, 0, 11.2, 40, 60)), "plywood", "fixed")
+    for i, xx in enumerate((LS - 48, LS + 30), 1):
+        add(f"rubber_damper_{i}", "Rubber damper", box(xx, xx + 18, -35, 35, 0, 45), "rubber", "fixed")
+    m, mh, mz = p["motor"], p["motor_h"], p["motor_z0"]
+    mz1 = mz + mh
+    motor = fuse(box(LS - m / 2, LS + m / 2, -m / 2, m / 2, mz, mz1), cyl("z", LS, 0, 11, mz1, mz1 + 2), cyl("z", LS, 0, 2.5, mz1, 65.0))
+    add("nema17_motor", "NEMA 17 stepper motor 42 x 42 x 40", motor, "motor", "fixed")
+    c0, c1 = p["coupler_z"]
+    coupler = cyl("z", LS, 0, p["coupler_d"] / 2, c0, c1)
+    coupler = coupler.cut(cyl("z", LS, 0, 2.6, c0 - 1, c0 + 12.5)).cut(cyl("z", LS, 0, 4.1, c0 + 12.5, c1 + 1))
+    add("flexible_coupler", "Flexible coupler 5 to 8 mm", coupler, "coupler", "fixed")
+    z0 = p["screw_z0"]
+    add("t8_lead_screw", "T8 lead screw, 250 mm, lead 8", cyl("z", LS, 0, p["screw_d"] / 2, z0, z0 + p["screw_len"]), "steel", "fixed")
+    add("electronics_box", "Electronics box (placeholder: ESP32, TMC2209, breadboard)", box(150, 370, -160, -50, 0, 40), "blue", "fixed")
+    add("power_box", "Power box (placeholder: PD adapter, buck, DC jack)", box(150, 370, 60, 160, 0, 40), "orange", "fixed")
+
+    # ---- tilting group: slat, pivot cross batten, pivot blocks, drum seat, drum, clevis ----
+    zf0 = ZA + 15                                  # underside of the cross batten
+    zs0 = ZA + 39                                  # underside of the slat (cross batten 24 thick)
+    zs1 = zs0 + st
     tilt = []
-    tilt.append(("batten_hinge_edge", "Hinge-edge batten 48 x 24 x 700", box(xh - 20, xh + 28, -350, 350, zb, zt), "wood"))
-    tilt.append(("batten_far_edge", "Far-edge batten 48 x 24 x 700", box(346, 394, -350, 350, zb, zt), "wood"))
-    tilt.append(("batten_spine", "Spine batten 48 x 24 (centre, along X)", box(xh + 28, 346, -24, 24, zb, zt), "wood"))
-    for i, sy in enumerate((150, -150), 1):
-        tilt.append((f"hinge_{i}_board_leaf", "Butt hinge, leaf on the batten",
-                     box(xh + 3, xh + 24, sy - 24, sy + 24, zh, zh + 3), "steel"))
-    zb1 = zt + 8
-    tilt.append(("board", "Board 740 x 740 x 8 (plywood)", box(-370, 370, -370, 370, zt, zb1), "plywood"))
-    zm1 = zb1 + 2
-    tilt.append(("anti_slip_mat", "Anti-slip rubber mat, 2 mm", cyl("z", 0, 0, 350, zb1, zm1), "rubber"))
-    for i, (x0, y0, x1, y1) in enumerate([(352, -15, 370, 15), (-370, -15, -352, 15),
-                                           (-15, 352, 15, 370), (-15, -370, 15, -352)], 1):
-        tilt.append((f"peg_{i}", "Wooden peg", box(x0, x1, y0, y1, zb1, zb1 + 28), "wood"))
-    zd1 = zm1 + 65
-    rim = cyl("z", 0, 0, 350, zm1, zd1).cut(cyl("z", 0, 0, 342, zm1 - 1, zd1 + 1))
+    cy0 = p["cross_y"]
+    tilt.append(("pivot_cross_batten", "Pivot cross batten 48 x 24 x 240", box(-24, 24, -cy0, cy0, zf0, zs0), "wood"))
+    tilt.append(("slat", f"Slat {int(p['x_end'] - p['x_start'])} x {int(ws)} x {int(st)} (plywood or planed board)",
+                 box(p["x_start"], p["x_end"], -ws / 2, ws / 2, zs0, zs1), "plywood"))
+    for i, sy in enumerate((p["kp08_y"], -p["kp08_y"]), 1):
+        blk = fuse(box(-27.5, 27.5, sy - 6.5, sy + 6.5, zf0 - 6, zf0), cyl("y", 0, ZA, 14, sy - 6.5, sy + 6.5),
+                   box(-14, 14, sy - 6.5, sy + 6.5, ZA, zf0))
+        blk = blk.cut(cyl("y", 0, ZA, p["rod_d"] / 2 + 0.1, sy - 10, sy + 10))
+        tilt.append((f"kp08_block_{i}", "KP08 pillow block, 8 mm bore", blk, "steel"))
+    R = p["drum_d"] / 2
+    zr0 = zs1 + p["pad_t"]
+    for i, sgn in enumerate((-1, 1), 1):
+        xc = x0 + sgn * (R - 10)
+        tilt.append((f"drum_seat_pad_{i}", "Drum seat pad (rubber or felt, 8 mm)",
+                     box(xc - p["pad_x"] / 2, xc + p["pad_x"] / 2, -(ws / 2 - 10), ws / 2 - 10, zs1, zr0), "rubber"))
+    for i, (sx, sy) in enumerate([(-1, -1), (-1, 1), (1, -1), (1, 1)], 1):
+        xe = x0 + sx * (R + 4)
+        xs0, xs1 = (xe - 10, xe) if sx < 0 else (xe, xe + 10)
+        yy = sy * 42
+        tilt.append((f"peg_{i}", "Wooden peg", box(xs0, xs1, yy - 6, yy + 6, zs1, zr0 + 14), "wood"))
+    zd1 = zr0 + p["drum_h"]
+    rim = cyl("z", x0, 0, R, zr0, zd1).cut(cyl("z", x0, 0, R - 8, zr0 - 1, zd1 + 1))
     tilt.append(("ocean_drum_rim", "Ocean drum rim (simplified, 700 x 65)", rim, "drum"))
-    tilt.append(("ocean_drum_skins", "Ocean drum skins (top and bottom)",
-                 fuse(cyl("z", 0, 0, 342, zm1, zm1 + 1), cyl("z", 0, 0, 342, zd1 - 1, zd1)), "skin"))
-    eye_x, eye_z = 388.0, zt + 4.5
-    tilt.append(("screw_eye", "Screw eye (line anchor)",
-                 fuse(ring_y(eye_x, eye_z, 4.0, 2.5, ys - 1.0, ys + 1.0), cyl("z", eye_x, ys, 1.5, zt, eye_z - 3.5)), "steel"))
-    # counter-spring: from the far-edge batten underside down to the base hook
-    sp_top = rot_pt((370, 60, zb), tilt_deg, xh, zh)
-    sp_bot = (370, 60, 10)
-    ax0, ax1 = Vector(xh, 0, zh), Vector(xh, 1, zh)
+    skins = fuse(cyl("z", x0, 0, R - 8, zr0, zr0 + 1), cyl("z", x0, 0, R - 8, zd1 - 1, zd1))
+    tilt.append(("ocean_drum_skins", "Ocean drum skins (top and bottom)", skins, "skin"))
+
+    cx0, cx1 = p["clevis_x"]
+    py0, py1 = p["clevis_plate_y"]
+    sl, sw = p["slot_len"], p["slot_w"]
+    slot_z = ZA + p["slot_dz"]
+    slot = fuse(box(LP - sl / 2 + sw / 2, LP + sl / 2 - sw / 2, -40, 40, slot_z - sw / 2, slot_z + sw / 2),
+                cyl("y", LP - sl / 2 + sw / 2, slot_z, sw / 2, -40, 40), cyl("y", LP + sl / 2 - sw / 2, slot_z, sw / 2, -40, 40))
+    zc0, zc1 = ZA - 30, zs0 - 8
+    for i, (a, b) in enumerate([(py0, py1), (-py1, -py0)], 1):
+        tilt.append((f"slot_clevis_plate_{i}", "Slot clevis plate (20 x 7 slot)", box(cx0, cx1, a, b, zc0, zc1).cut(slot), "clevis"))
+    cap0, cap1 = p["clevis_cap_x"]
+    tilt.append(("clevis_cap", "Slot clevis cap", box(cap0, cap1, -py1, py1, zc1, zs0), "plywood"))
+
+    carr = []
+    cy = p["carriage_y"]
+    arm = box(LP - 6, LS - 2, -cy, cy, -7, 7)
+    blk = box(LS - 16, LS + 16, -cy, cy, -14, 14)
+    cb = fuse(arm, blk).cut(cyl("y", LP, 0, 3.1, -30, 30)).cut(cyl("z", LS, 0, 5.1, -20, 20))
+    carr.append(("carriage_block", "Carriage block with cross-pin arm", cb, "carriage"))
+    carr.append(("m6_cross_pin", "M6 cross pin (bolt)", fuse(cyl("y", LP, 0, 3.0, -28, 28), cyl("y", LP, 0, 5.5, -32, -28)), "pin"))
+    nut = fuse(cyl("z", LS, 0, p["nut_body_d"] / 2, -14, 14), cyl("z", LS, 0, p["nut_flange_d"] / 2, 14, 14 + p["nut_flange_t"]))
+    carr.append(("brass_flange_nut", "Brass flange nut T8", nut.cut(cyl("z", LS, 0, p["screw_d"] / 2 + 0.1, -20, 20)), "brass"))
+
+    ax0, ax1 = Vector(0, 0, ZA), Vector(0, 1, ZA)
     for pid, label, shape, color in tilt:
         s = shape.rotate(ax0, ax1, -tilt_deg) if abs(tilt_deg) > 1e-9 else shape
         add(pid, label, s, color, "tilt")
-    add("counter_spring", "Counter-assist under the far edge: gas strut or soft compression spring, about 13 N (placeholder, to be sized)", seg(sp_bot, sp_top, 3.0), "orange", "tilt")
-    # line: eye -> top pulley (left tangent), over it, down to the spool, 3 wraps
-    eye_w = rot_pt((eye_x, ys, eye_z), tilt_deg, xh, zh)
-    lines = [seg(eye_w, (440 - R_EFF, ys, 345)),
-             seg((440 + R_EFF, ys, 345), (440 + R_EFF, ys, 60))]
-    lines.append(ring_y(440, 345, R_EFF + 0.3, R_EFF - 0.3, ys - 0.4, ys + 0.4))
-    for dy in (-3.0, 0.0, 3.0):
-        lines.append(ring_y(440, 60, R_EFF + 0.3, R_EFF - 0.3, ys + dy - 0.4, ys + dy + 0.4))
-    add("pe_line", "Braided PE line 0.3 mm (drawn 1.2 mm thick)", cq.Compound.makeCompound(lines), "line", "tilt")
+    zp = pin_height(dict(p, LP=LP), tilt_deg)
+    for pid, label, shape, color in carr:
+        add(pid, label, shape.translate(Vector(0, 0, zp)), color, "carriage")
     return parts
 
 
@@ -458,15 +512,10 @@ def export_step(parts, path, name="ocean_rig"):
     asm.save(path, "STEP")
 
 
-def export_stl(parts, folder, combined_path=None):
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-        for pt in parts:
-            cq.exporters.export(cq.Workplane("XY").add(pt.shape), os.path.join(folder, f"{pt.pid}.stl"),
-                                tolerance=0.1, angularTolerance=0.1)
-    if combined_path:
-        comp = cq.Compound.makeCompound([pt.shape for pt in parts])
-        cq.exporters.export(cq.Workplane("XY").add(comp), combined_path, tolerance=0.1, angularTolerance=0.1)
+def export_stl(parts, path):
+    """One combined STL of the whole assembly (no per-part files: most parts are plain boxes)."""
+    comp = cq.Compound.makeCompound([pt.shape for pt in parts])
+    cq.exporters.export(cq.Workplane("XY").add(comp), path, tolerance=0.1, angularTolerance=0.1)
 
 
 def export_glb(parts, path):
@@ -498,11 +547,9 @@ def export_glb(parts, path):
 # Pairs that touch on purpose (fasteners, contact faces) or where overlap is meant to be zero-volume.
 def intended_contact(a, b):
     """Overlaps that are part of the design: line wrapped on pulleys or threaded through eyes,
-    spring ends embedded in their anchors, board resting on a hard stop at the end of its range."""
+    the slat or board resting on a hard stop at the end of its range is reported, not ignored."""
     pair = {a, b}
     if "pe_line" in pair and any(n.startswith(("gt2_", "screw_eye")) for n in pair - {"pe_line"}):
-        return True
-    if "counter_spring" in pair and any(n.startswith(("batten_", "counter_spring_anchor")) for n in pair - {"counter_spring"}):
         return True
     return False
 
@@ -535,32 +582,47 @@ def clash_check(angles=(-12, -10, -5, 0, 5, 10, 12), min_vol=0.5, verbose=True, 
     return results
 
 
+# Committed export set: (variant, tilt) -> level poses get STEP + STL + GLB, tilted poses GLB only.
+EXPORT_SET = [("A", 0.0), ("A", 10.0), ("B", 0.0), ("B", 10.0), ("C", 0.0), ("C", 4.0), ("C", -4.0)]
+CHECK_ANGLES = {"A": (-12, -11.3, -10, -5, 0, 5, 10, 11.2, 12), "B": (-12, -11.3, -10, -5, 0, 5, 10, 11.2, 12),
+                "C": (-5, -4, -2, 0, 2, 4, 5)}
+
+
+def pose_tag(tilt):
+    return "level" if abs(tilt) < 1e-9 else f"tilt{tilt:+.0f}".replace("+", "p").replace("-", "m")
+
+
+def export_pose(variant, tilt, out, full=None, glb=True):
+    parts = build(tilt, variant)
+    name = f"ocean_rig_{variant}_{pose_tag(tilt)}"
+    full = (abs(tilt) < 1e-9) if full is None else full
+    os.makedirs(out, exist_ok=True)
+    if full:
+        export_step(parts, os.path.join(out, name + ".step"), name)
+        export_stl(parts, os.path.join(out, name + ".stl"))
+    if glb:
+        export_glb(parts, os.path.join(out, name + ".glb"))
+    print(f"[{variant}] {len(parts)} parts, pose {pose_tag(tilt)} -> {name} ({'STEP+STL+GLB' if full else 'GLB'})")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", default="A", choices=sorted(VARIANTS), help="A screw, B string (centre pivot), C edge hinge + string")
-    ap.add_argument("--tilt", type=float, default=0.0, help="board tilt in degrees, + = drive side up")
+    ap.add_argument("--variant", default="A", choices=sorted(VARIANTS), help="A board + screw, B board + string loop, C slat on an end pivot + screw")
+    ap.add_argument("--tilt", type=float, default=0.0, help="tilt in degrees, + = drive side up")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "export"))
+    ap.add_argument("--all", action="store_true", help="regenerate the committed export set")
+    ap.add_argument("--full", action="store_true", help="also write STEP and STL for a tilted pose")
     ap.add_argument("--check", action="store_true", help="run the clash check for the variant and exit")
     ap.add_argument("--no-glb", action="store_true")
     a = ap.parse_args()
     if a.check:
-        angles = (-4.5, -3, 0, 4, 8, 10.5) if a.variant == "C" else (-12, -10, -5, 0, 5, 10, 12)
-        res = clash_check(angles, variant=a.variant)
+        res = clash_check(CHECK_ANGLES[a.variant], variant=a.variant)
         sys.exit(1 if any(res.values()) else 0)
-    parts = build(a.tilt, a.variant)
-    out = os.path.join(a.out, a.variant)
-    os.makedirs(out, exist_ok=True)
-    tag = "level" if abs(a.tilt) < 1e-9 else f"tilt{a.tilt:+.1f}".replace("+", "p").replace("-", "m").replace(".0", "")
-    name = f"ocean_rig_{a.variant}_{tag}"
-    export_step(parts, os.path.join(out, name + ".step"), name)
-    # one STL per part only for the level assembly; tilted variants get the combined STL only
-    export_stl(parts, os.path.join(out, "stl") if tag == "level" else None, os.path.join(out, name + ".stl"))
-    if not a.no_glb:
-        export_glb(parts, os.path.join(out, name + ".glb"))
-    if tag == "level":
-        with open(os.path.join(out, "parts.json"), "w") as fh:
-            json.dump([dict(id=p.pid, label=p.label, group=p.group) for p in parts], fh, indent=1)
-    print(f"[{a.variant}] {len(parts)} parts exported to {out} ({tag})")
+    if a.all:
+        for v, tl in EXPORT_SET:
+            export_pose(v, tl, a.out)
+        return
+    export_pose(a.variant, a.tilt, a.out, full=True if a.full else None, glb=not a.no_glb)
 
 
 if __name__ == "__main__":
