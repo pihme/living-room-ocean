@@ -8,7 +8,7 @@ Status: concept stage. No hardware has been ordered and there is no firmware yet
 
 Not decided yet. Power comes over USB (a power bank works); a mains adapter is fine too.
 
-A worked-out hardware proposal with drawings and a bill of materials is in [docs/concept.md](docs/concept.md). It is a proposal for the owner's decision, not a recorded decision. A parametric 3D model of the proposal and two alternative layouts (string drive, edge hinge) is in [cad/](cad/README.md).
+The hardware proposals are in [docs/overview.md](docs/overview.md): a comparison of three mechanical variants (A board + lead screw, B board + string loop, C one slat on an end pivot), with one document per variant, drawings and a bill of materials. They are proposals for the owner's decision, not recorded decisions, and the tilt angles are still a TODO. A parametric 3D model of all three variants is in [cad/](cad/README.md).
 
 ## Getting started
 
