@@ -4,13 +4,13 @@ This file is for the coding agent working in this repo. Read it at the start of 
 
 ## What this repo is
 
-**Living Room Ocean** is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room. Stage 1 runs on its own once switched on; stage 2 adds controls (button, timer, phone app) and an optional microphone. The repo is private and in the concept stage: no hardware has been ordered and there is no code yet. Spec and decisions: `SPEC.md`. User docs: `README.md`.
+**Living Room Ocean** is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room. Stage 1 runs on its own once switched on; stage 2 adds controls (button, timer, phone app) and an optional microphone. The repo is private and in the concept stage: no hardware has been ordered and there is no firmware yet (only the CAD scripts in `cad/`). Spec and decisions: `SPEC.md`. User docs: `README.md`.
 
 License: **PolyForm Noncommercial 1.0.0** (`LICENSE`). Source-available, not OSI Open Source. Do not relicense to Apache/MIT/GPL.
 
 ## How to work here
 
-Stack: not decided yet (hardware concept first). Layout: the presets files, plus `docs/concept.md` with its drawings in `docs/img/` (a hardware proposal awaiting the owner's decision, not a decision). Invariants once hardware exists: the motors must stay quiet enough not to drown out the drum, and the build avoids soldering (plug connectors, screw terminals, pre-soldered modules).
+Stack: not decided yet (hardware concept first). Layout: the presets files, plus `docs/concept.md` with its drawings in `docs/img/` (a hardware proposal awaiting the owner's decision, not a decision) and `cad/` (parametric CadQuery 3D model with exports and renders, see `cad/README.md`; regenerate exports and `docs/img/3d/` when the dimensions in the concept change). Invariants once hardware exists: the motors must stay quiet enough not to drown out the drum, and the build avoids soldering (plug connectors, screw terminals, pre-soldered modules).
 
 - Reference environment: `nix/reference-env` (devShell) is binding for build and test. Run them as `nix develop ./nix/reference-env -c <cmd>`, locally and in CI; local and CI must match. Add language tools there. Extra tools (browsers, native libraries, pinned binaries) each get their own flake under `nix/<purpose>`, and that flake's devShell takes the reference environment with `inputsFrom` when a command needs both. Each `flake.lock` is committed and updated by Dependabot. A lock is a release input when CI builds a released artifact inside that environment and the artifact depends on it (for example the Go toolchain of a released binary): Dependabot then updates it as `fix(deps):`, which cuts a patch release, and the lock is a release path in `.github/release.json`. Other locks are updated as `chore(deps):`. No lock is a release input yet.
 - Tests: `make test` must pass before anything lands on `main` once a `Makefile` exists (there is none yet). Tests stay offline: no real accounts, tokens or live services.

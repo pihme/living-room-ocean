@@ -2,13 +2,13 @@
 
 Living Room Ocean is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room.
 
-Status: concept stage. No hardware has been ordered and there is no code yet.
+Status: concept stage. No hardware has been ordered and there is no firmware yet.
 
 ## Requirements
 
 Not decided yet. Power comes over USB (a power bank works); a mains adapter is fine too.
 
-A worked-out hardware proposal with drawings and a bill of materials is in [docs/concept.md](docs/concept.md). It is a proposal for the owner's decision, not a recorded decision.
+A worked-out hardware proposal with drawings and a bill of materials is in [docs/concept.md](docs/concept.md). It is a proposal for the owner's decision, not a recorded decision. A parametric 3D model of the proposal and two alternative layouts (string drive, edge hinge) is in [cad/](cad/README.md).
 
 ## Getting started
 

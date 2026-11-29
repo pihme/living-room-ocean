@@ -17,6 +17,8 @@ A 70 cm ocean drum lies on a flat plywood board. The board rocks about one horiz
 | Soldering | none in stage 1 (breadboard, screw terminals, pre-soldered modules); the optional microphone in stage 2 needs 6 solder joints unless bought pre-soldered |
 | Stage 1 cost | **about 144 €** if the owner reuses the wooden plate and skips the anti-slip mat; **about 169 €** if board and mat are bought |
 | Stage 2 cost | about **+6 €** for microphone and buttons (149.51 € in total, just under the 150 € limit) |
+| Alternatives | A string drive instead of the screw, sensorless homing instead of endstops, and an edge hinge instead of a centre pivot are compared in section 10. Short version: a string loop on the same frame is cheaper and probably quieter, but it is untested; the screw stays the safe fallback. |
+| 3D model | Parametric CadQuery model of all three layouts in [`cad/`](../cad/README.md), with renders in section 3.5 and section 10 |
 
 The torque calculation (section 4) shows that **a much smaller drive would be enough** for 902 g. Still, a plain 40 mm NEMA 17 stays the best choice: it costs about 9 €, runs cool and quiet at a low current, and a smaller motor would not make the build any cheaper or quieter.
 
@@ -78,6 +80,40 @@ The torque calculation (section 4) shows that **a much smaller drive would be en
 - **Axis only 39 mm below the board.** A low axis keeps the board close to balance (section 4). A counterweight is not needed.
 - **Board instead of free rim.** The mat and the board dampen the lower skin a little. The owner heard no problem with a wooden plate. Test felt against rubber before buying the mat.
 - **Pegs and mat.** Four wooden pegs keep the drum centred. At 12° the drum needs a friction coefficient above 0.21 to stay put; a rubber mat should be well above that (to be tested with the real drum).
+
+### 3.5 3D model
+
+A parametric 3D model of this proposal is in [`cad/`](../cad/README.md) (Python with the open-source CAD kernel CadQuery). Every BOM part that has a shape is modelled with its real dimensions, coloured and named after the BOM. The board tilt is a parameter (`--tilt 10`). The model exports STEP (FreeCAD and other CAD tools), STL (per part and combined) and glTF/GLB with colours (Blender), and `cad/render_blender.py` produces the pictures below. Fasteners, wires and the exact drum shape are not modelled.
+
+![Figure 7: 3D model, level](img/3d/3d-A-01-iso-level.png)
+
+*Figure 7: 3D model, board level. The drum is simplified to a rim and two skins.*
+
+![Figure 8: 3D model, tilted](img/3d/3d-A-02-iso-tilt10.png)
+
+*Figure 8: the same model tilted by +10° (drive side up).*
+
+![Figure 9: frame without the board](img/3d/3d-A-03-frame-no-board.png)
+
+*Figure 9: frame without board, mat and drum: S2, S1a/S1b, S3a/S3b, pivot rod with pillow blocks, slot clevis.*
+
+![Figure 10: drive and clevis close-up](img/3d/3d-A-04-drive-clevis-closeup.png)
+
+*Figure 10: drive close-up: slot clevis, M6 cross pin, carriage block, brass flange nut and T8 screw (board hidden, +10°).*
+
+![Figure 11: pivot close-up](img/3d/3d-A-05-pivot-closeup.png)
+
+*Figure 11: pivot close-up. The pivot axle is the Ø 8 × 330 mm rod between the two uprights, held by two KP08 blocks and two shaft collars.*
+
+**What the 3D model revealed.** A clash test (volume intersection, tilt −12° to +12°) finds no unintended overlap in any layout. It also showed the following points. None of them is fixed in the drawings yet; they are proposals for the build.
+
+| Finding | Consequence | Proposal |
+|---|---|---|
+| The board touches the felt of the hard stops at about **+11.3°** and **−11.1°**, not at 12°. | The software limit of ±11° leaves only 0.1–0.3° (about 1 mm at the stop) of margin. | Make the stop blocks about 3–4 mm lower (about 139 mm plus felt), or set the software limit to ±10.5°. |
+| The pivot rod is only 330 mm long. | The two collars fit only **inside** the uprights (Y = ±133); there is no room to put them outside. Figure 2 shows this now. | Keep the 330 mm rod. If a shorter rod is bought, the collars cannot be placed. |
+| S1 batten is 48 mm wide, the KP08 mounting holes are 44 mm apart. | The holes sit only 2 mm from the batten edge and the wood may split. | Use S1 pieces of 60 mm width, or pre-drill and glue. |
+| At the extreme angles the cross pin is only about 7.5 mm from the end of the 35 mm slot. | Little reserve if the clevis is mounted off-centre. | Check the pin sits mid-slot at level (build step 4); lengthen the slot to 40 mm if in doubt. |
+| The screw runs from 66 to 316 mm in the model and from 75 to 325 mm in Figure 1. | Only the position of the coupler differs; no clash. | Align both once the real coupler height is known. |
 
 ## 4. Forces and motor sizing for 902 g
 
@@ -142,6 +178,8 @@ Values are indicative (single tests found online, not independently verified). T
 | Ground | GND | every GND, one common ground | 1 |
 
 The pin numbers are an example that avoids the ESP32 boot pins. Any free GPIO works.
+
+For the string variants without endstops (section 10) the two endstop pins are replaced by the driver's DIAG output (for example GPIO34, input only) and a UART pair to the TMC2209 (for example GPIO16 = RX directly to PDN_UART, GPIO17 = TX through a 1 kΩ resistor). This is an example; check the data sheet and the module's manual.
 
 ### 5.2 Wiring notes
 
@@ -282,7 +320,153 @@ Mount hard stops and endstops so that the endstop clicks about 1° before the bl
 
 Overall: **technically unproblematic, acoustically open.** If the first test is not quiet enough, work on the mounts and the bearings before buying a different motor.
 
-## 10. Decisions and open questions for the owner
+## 10. Alternative drives and layouts
+
+The owner asked three questions after the first proposal: why a screw and not a string, do the endstops have to exist, and does the pivot have to be in the centre. This section answers them with numbers from [`cad/drive_calcs.py`](../cad/drive_calcs.py) and with 3D variants of the model (`--variant A|B|C`). It is a comparison for the owner's decision, not a decision. All numbers are estimates, nothing is tested.
+
+Four layouts are compared:
+
+- **A** centre pivot + lead screw (the proposal in sections 3 to 9).
+- **B** centre pivot + string loop (same frame as A, only the drive differs; modelled).
+- **C** edge hinge ("bellows") + single string, the winch lifts the far edge and gravity lowers it (modelled).
+- **D** edge hinge + lead screw at the far edge (calculated only, not modelled).
+
+### 10.1 Why the proposal used a screw, and what a string changes
+
+A screw was chosen because it needs no tension, cannot stretch, holds the board by itself when the power is off (the motor's cogging torque is about 10 times the back-drive torque), and it can push and pull. A string can only pull. To move the board **both ways** with a string, the board edge needs a closed loop (line over a spool, back over an idler pulley) or gravity as the second direction. The price of the string is that it needs tension, a way to keep it from slipping, and a plan for what happens when it stretches or the power goes off.
+
+![Figure 12: string drive, level](img/3d/3d-B-01-iso-level.png)
+
+*Figure 12: layout B, same board and frame as A. The screw, clevis and carriage are gone; a closed loop of braided PE line runs over a spool on the motor shaft and an idler on the other side.*
+
+![Figure 13: string loop overview](img/3d/3d-B-02-loop-overview.png)
+
+*Figure 13: layout B without board, tilted +10°. The line is drawn 1.2 mm thick so that it is visible; the real line is about 0.3 mm.*
+
+How layout B works (see Figures 13 to 15):
+
+- Braided PE line (about 0.3 mm, fishing line type) runs from a screw eye under the **S2 batten near the drive end** (X = +290) down to the spool, along the base to the idler at X = −290 and up to a second screw eye under the other S2 end. Both legs pull the board, one up and one down, so the loop moves it both ways.
+- The spool is a standard **GT2 16-tooth pulley, 5 mm bore**, on the D-shaft of the NEMA 17 (set screws). The line is wrapped about 3 turns around it so that it grips (capstan effect, no knot on the spool). The idler is the same pulley on a bolt.
+- A small **tension spring** (or a turnbuckle) in one leg keeps both legs taut, about 5 N each. PE line hardly stretches, so a stiff spring with a limited stroke is enough. The two leg pulls cancel about the pivot, so the preload does not tilt the board.
+- No lever arm is needed on the drive side: the line pulls straight on the batten ends at X = ±290, 290 mm from the axis.
+- Four stops (two pairs under S3) replace the two stop blocks of A. They limit the board to about ±11.3°, as in A.
+
+![Figure 14: string drive close-up](img/3d/3d-B-03-drive-closeup.png)
+
+*Figure 14: spool on the motor shaft, line up to the screw eye under S2.*
+
+![Figure 15: idler close-up](img/3d/3d-B-04-idler-closeup.png)
+
+*Figure 15: idler pulley on its bracket, with the tension spring in the leg.*
+
+### 10.2 Can the motor notice the end stop? Sensorless homing with StallGuard
+
+**Yes, with a caveat.** The TMC2209 can detect that the motor is blocked (StallGuard4) and signals it on its DIAG pin. Instead of two endstop switches, the firmware drives the board slowly into a padded hard stop at the start, the driver reports the stall, and the firmware sets that position as zero. After that it only counts steps. Notes:
+
+- It saves the two endstop modules (about 6 €), their cables and two GPIO pins. It adds one wire (DIAG to a GPIO) and the **UART connection** to the driver (one resistor, about 1 kΩ, plus two GPIO pins). Check the module's manual: some TMC2209 boards need a solder bridge or pin change to enable UART. For a build without soldering, choose a module where UART works as delivered or ask the makerspace. This is the main risk of the idea for this project.
+- StallGuard needs **tuning** (threshold register, minimum speed) and works **above a minimum speed**. StallGuard is known to be less reliable at low speed and low current. Homing therefore runs at a moderate speed and, if necessary, a higher current than normal operation (to be tested).
+- The stop must be **padded** (felt as in the model) and the homing speed low, so the bump is soft. At a stall the motor can pull with its full holding torque: about 0.14 Nm at 0.6 A is **25 N on the line** (spool Ø 11.3 mm) and 7 Nm at the stop, which wood and felt take easily. The line (0.3 mm braided PE, a breaking load of the order of 10 kg) stays well below its limit. The tension spring in the loop must be stiff or have a limited stroke, otherwise it absorbs the stall.
+- A screw drive can use StallGuard in the same way. The point is the missing switch, not the string.
+- In layout C the stall is only possible against the **upper** stop (the line pulls). At the lower end the line goes slack, so homing needs the upper stop. Then the position is counted down.
+- Fallback: keep the two endstop modules (6 €, 2 GPIO) and use StallGuard only as a safety net. Whether the one-time bump at each start is acceptable acoustically is for the owner to judge.
+
+### 10.3 Does the pivot have to be in the centre? The edge hinge ("bellows")
+
+**No, it can sit at one board edge**, and the board is then lifted at the opposite edge like the lid of a bellows. The model (layout C) shows the idea: two hinge posts at the hinge edge, each with a butt hinge, a single line from the far edge over a top pulley to a spool at the base, and gravity as the way back down.
+
+![Figure 16: edge hinge, level](img/3d/3d-C-01-iso-level.png)
+
+*Figure 16: layout C. The board hinges at the left edge (X = −345). The far edge is lifted by a single line over a pulley on a small portal.*
+
+![Figure 17: edge hinge, lifted](img/3d/3d-C-02-iso-tilt8.png)
+
+*Figure 17: layout C with the far edge lifted by +8°.*
+
+![Figure 18: winch close-up](img/3d/3d-C-03-winch-closeup.png)
+
+*Figure 18: winch, top pulley, upper stop and the placeholder for the counter-assist.*
+
+![Figure 19: hinge close-up](img/3d/3d-C-04-hinge-closeup.png)
+
+*Figure 19: hinge posts and hinges under the hinge-edge batten (board hidden).*
+
+The geometry costs more than it saves:
+
+- **Torque is about ten times higher.** With the pivot under the centre of gravity the worst-case torque sum is 1.4 Nm (section 4). With the pivot at the edge the board, frame and drum (3.5 kg) hang 345 mm from the hinge: **12 to 13.6 Nm** about the hinge. At the far edge (lever 715 mm) this is **17 to 19 N** of continuous lifting force, not 6 N.
+- **Without help, the motor is at its limit:** 19 N on a Ø 11.3 mm spool is 0.108 Nm. The motor at 0.6 A holds about 0.141 Nm, a margin of only **1.3×**. At 1.0 A (0.235 Nm) the margin is 2.2×, with more heat, more current from the power bank and more noise from the driver. A smaller spool helps (Ø 8 mm: 1.85× at 0.6 A) but the standard GT2 pulley is the smallest standard part.
+- **A counter-assist makes it work:** a gas strut (nearly constant force, about 13 N) or a soft spring under the far edge brings the line force down to **3.5–6.3 N** (gas strut) or 2.5–8.8 N (long soft spring), a spool torque of 0.04–0.05 Nm and a margin of 2.8–4× at 0.6 A. The assist must stay below the weight so that the line always keeps pulling (at least about 2 N). A normal coil spring cannot do this: with a travel of 175 mm and a force of 13 N, its rate would have to be about 0.03 N/mm or less, and such springs are very long. A counterweight of 1.4–1.9 kg also works but is a see-saw again, with more mass. The assist in the model is a placeholder.
+- **A strictly one-sided tilt (0 to +x°) does not work for the sound.** Lifted, the beads roll toward the hinge. To bring them back the board has to go **below level** for a while, so the range must straddle level. The model uses **−4.5° to +10.5°** (hard stops; software limits 1° inside), about 174 mm of line travel at the far edge. That is a total swing of about 15° against 24° for A, so a big swell (±8°) fits only if the lower stop is lowered. Whether the beads roll back well enough is a physics guess and has to be tested with the real drum.
+- **Speed:** to have the same angular rate as the storm (0.145 rad/s), the line at the far edge moves at 104 mm/s: 175 rpm at the spool, about 4700 microsteps/s at 1/8. This is easy for the driver.
+- **Layout D (edge hinge + screw):** the screw cannot stand under the board edge, because its top would hit the board. It has to stand outside again, as in A. It then pushes with 17 N (motor torque 0.074 Nm, margin 1.9× at 0.6 A) at a lever of 785 mm. At the angular rate of the storm that is 114 mm/s, 14 rev/s or about **850 rpm** on the T8 screw. That is too fast for a long thin screw, so the speed limit would have to be lower. D is therefore not modelled.
+
+### 10.4 Sizing of the string drives
+
+Same load assumptions as section 4 (tilting mass 3.5 kg, design torque 2.5 Nm for B). Spool: GT2 16T pulley, effective line diameter 11.3 mm. Speed: the angular rate of a storm, 58 mm/s at the 400 mm pin, i.e. 0.145 rad/s.
+
+| | A screw (reference) | B string loop | C string, edge hinge, with assist |
+|---|---|---|---|
+| Line or pin force | 6.2 N at 400 mm | 8.6 N at 290 mm | 3.5–8.8 N at 715 mm (17–19 N without assist) |
+| Motor torque needed | 0.026 Nm | 0.049 Nm (worst case 0.027 Nm) | 0.036–0.05 Nm (0.108 Nm without assist) |
+| Margin at 0.6 A (0.141 Nm) | 5.3× | 2.9× | 2.8–4× (1.3× without assist) |
+| Speed of line or pin | 58 mm/s | 42 mm/s | 104 mm/s |
+| Motor speed at that rate | about 435 rpm (about 11 600 steps/s at 1/8) | about 71 rpm (about 1900 steps/s) | about 175 rpm (about 4700 steps/s) |
+| Resolution per microstep (1/8) | 0.005 mm at the pin, 0.0007° | 0.022 mm of line, 0.0044° at the board | 0.022 mm of line, 0.0018° at the board |
+| Holding with power off | cogging (0.022 Nm) holds, back-drive is 0.002 Nm | cogging gives only about 3.9 N on the line, less than the worst disturbance of 4.8 N: the board slowly settles on a hard stop. **Park the board before switching off.** | the board drops slowly to the lower stop (gravity) |
+| Noise (expected) | motor + brass nut on the screw + coupler | motor only; the line runs on pulleys. Risk: a loose line can hum or slap. | motor only; risk: hiss or click of the gas strut and squeaking hinges |
+
+The resolution is far finer than anything the beads can tell. The line stretches by an estimated 0.5 mm or less at these forces (braided PE, about 140 mm of loaded line), about 0.1° at the board. This does not matter in operation, and homing at every start removes any slip. These numbers are estimates and have to be confirmed on the real build.
+
+### 10.5 Bill of materials: changes against section 7
+
+Prices in EUR, all **estimates** (not checked in a shop) unless stated. The base is stage 1 without board and mat, 143.91 € (section 7.3).
+
+| Change | A | B | C | D |
+|---|---:|---:|---:|---:|
+| Base: stage 1 (own plate, no mat) | 143.91 € | 143.91 € | 143.91 € | 143.91 € |
+| T8 lead screw kit with nut, coupler, 2 bearing blocks | – | −20.00 € | −20.00 € | – |
+| Endstop modules (sensorless homing instead) | – | −6.00 € | −6.00 € | – |
+| Pivot group: rod, 2 KP08 blocks, 2 collars | – | – | −17.05 € | −17.05 € |
+| GT2 16T pulleys, 5 mm bore (spool and idler or top pulley, pack of 2 to 5) | – | +4.00 € | +4.00 € | – |
+| Braided PE line 0.3 mm, about 100 m | – | +7.00 € | +7.00 € | – |
+| Extension spring assortment or turnbuckle for the tension | – | +5.00 € | – | – |
+| Small eye screws (pack) | – | +2.00 € | +2.00 € | – |
+| Resistor 1 kΩ for the driver UART | – | +0.50 € | +0.50 € | – |
+| Butt hinges, 2 pieces | – | – | +4.00 € | +4.00 € |
+| Counter-assist (small gas strut, about 20 N) | – | – | +8.00 € | – |
+| Top axle (M5 bolt) and one extra spruce batten for hinge and portal posts | – | – | +3.10 € | – |
+| **Stage 1 total (own plate, no mat)** | **143.91 €** | **136.41 €** | **129.46 €** (121.46 € without assist) | **130.86 €** |
+
+| Count (stage 1) | A | B | C | D |
+|---|---:|---:|---:|---:|
+| BOM lines (electronics and mechanics, sections 7.1 and 7.2) | 21 | 24 | 22 | 19 |
+| Modelled individual pieces without the parts all layouts share (see below) | 30 | 32 | 29 | about 27 (estimate) |
+| Modelled pieces in total (model) | 45 | 47 | 44 | not modelled |
+
+The shared parts are base plate, four feet, board, mat, four pegs, drum rim and skins and the two electronics boxes, 15 pieces in every model. Screws, nuts, wires and the electronics modules are not counted. Layout B has **two more pieces** than A, not fewer: the screw group disappears (nut, screw, coupler, carriage, clevis plates and cap, pin, two dampers, two endstops), but the idler with its bracket, two eyes, spring, the line and two more stop pairs come in.
+
+### 10.6 Comparison and recommendation
+
+| | A centre pivot + screw | B centre pivot + string loop | C edge hinge + single string | D edge hinge + screw |
+|---|---|---|---|---|
+| Parts (pieces, BOM lines) | 30, 21 | 32, 24 | 29, 22 | about 27, 19 |
+| Stage 1 cost | 143.91 € | 136.41 € | 129.46 € (with assist) | 130.86 € |
+| Build complexity for a beginner | medium to high: screw and coupler alignment, slot clevis, pivot alignment | medium: pivot alignment, line routing, knots, spring, UART for StallGuard | medium to high: easy hinges, but portal, line winding, assist | medium: hinges easy, screw outside with clevis |
+| Motor torque margin at 0.6 A | 5.3× | 2.9× | 1.3× without, 2.8–4× with assist | 1.9× |
+| Noise (expected, not measured) | brass nut and screw can squeal; very low speed | lowest expected (no sliding part except the pivot) | low; strut and hinges can add noise | the same as A, at a higher screw speed |
+| Precision | very fine, no stretch | fine; stretch about 0.1° | fine | fine |
+| Tilt range | ±12° symmetric | ±12° symmetric | −4.5° to +10.5° | similar to C |
+| Main risks | alignment, squeal, endstops | line slip, creep, knots loosen, line wear at the eyes, hum if loose, StallGuard tuning | beads do not come back with a one-sided tilt, assist sizing, line wear, small margin without assist | screw speed about 850 rpm, assist or high current |
+
+**Recommendation (a proposal, not a decision).**
+
+1. **Build layout B first** if the owner wants to follow the string idea. It reuses the whole frame, board and pivot of A, costs about 7.50 € less, has the best margin among the string variants (2.9× at 0.6 A) and drops the screw alignment. The drive of A can later replace it by exchanging a few parts, so little is lost. Keep the endstop modules as a fallback if StallGuard cannot be tuned.
+2. **Keep A as the fallback** because it is the least uncertain: no tension, no slip, no stretch. Its weak points are the screw alignment and the possible squeal of the brass nut.
+3. **Do not choose C or D for now.** The edge hinge saves some wood and about 14 € but **not parts**: the pivot group is replaced by hinges, a portal, a top pulley and an assist. It costs a factor of ten in torque and needs a lifting aid, and a one-sided tilt shortens the range and may not bring the beads back. It is worth a test only if the owner wants a flat, low design or one-sided motion on purpose.
+4. **Test the string drive alone before building everything:** a NEMA 17 with the TMC2209, a GT2 pulley, an idler and a loop of line, moving a light load. Listen for noise and check slip, and try StallGuard on the bench. This costs about 20 € and shows early whether B is worth building.
+
+Open points for the owner are in section 11. The numbers come from `cad/drive_calcs.py`; the geometry from the 3D variants in `cad/`.
+
+## 11. Decisions and open questions for the owner
 
 1. Approve the principle: tilting board, stepper + TMC2209, T8 lead screw, ESP32, 9 V over USB-C PD.
 2. Reuse the wooden plate? It must be flat, at least about Ø 720 mm and light. Please send its diameter and weight.
@@ -290,11 +474,16 @@ Overall: **technically unproblematic, acoustically open.** If the first test is 
 4. Is the 150 € budget a hard limit? Stage 1 with new board and mat is about 169 €.
 5. Stage 2 scope: only microphone and buttons, or display and tilt sensor too?
 6. Weigh the beads if possible (empty the drum or estimate from the filling opening). The torque margin shrinks if the beads weigh more than 250 g.
+7. Drive: keep the screw (A), or build the string loop (B, about 7.50 € cheaper, quieter in theory, untested)? Proposal: try B on the same frame, keep A as the fallback (section 10.6).
+8. Homing: keep two endstop switches, or try sensorless homing with StallGuard (needs the driver's UART; check that the chosen TMC2209 module needs no soldering)?
+9. Is a one-sided tilt (edge hinge, layouts C and D) a wish in itself, or only a means to save parts? Section 10.3 shows it saves little and needs a lifting aid.
+10. The three small corrections from the 3D model (section 3.5): lower stop blocks by 3–4 mm, wider S1 battens, check the slot position.
 
-## 11. Source notes
+## 12. Source notes
 
 - Drum weight: owner's measurement, 902 g. The first draft had assumed about 1.7 kg, from manufacturer data for a 70 cm Terrè drum ([kiam-harmony.net](https://www.kiam-harmony.net/ocean-drum-sichtfolie-fell-regulierbare-toene.html)).
 - TMC2209: Trinamic / Analog Devices data sheet. Noise comparison: [one test with a NEMA 17](https://thesnootyfox.uk/corner/silence-your-nema-17-stepper-motors-pro-tuning-tips-for-smoother-quieter-machines/), [Nomad stepper test](https://community.carbide3d.com/t/adventures-with-silent-stepper-drivers-and-4th-axis-and-other-nomad-electronics-fun/22417).
 - BigTreeTech TMC2209 V1.3 UART note: [BTT wiki](https://neo.bttwiki.com/en/docs/accessories-docs/tmc-driver/tmc-2209/).
 - Board mass 1.85 kg is an estimate for 8 mm poplar plywood (density about 450 kg/m³).
-- Prices: see section 7 for what was checked.
+- Prices: see section 7 for what was checked. Prices in section 10.5 are estimates.
+- Sizing of the alternative drives: `cad/drive_calcs.py`. 3D model: `cad/ocean_rig.py` (CadQuery).
