@@ -126,6 +126,14 @@
 <circle cx="440.0" cy="335.0" r="4.5" fill="#5f6b77" stroke="#3d4b5a" stroke-width="1" />
 <line x1="410.0" y1="335.0" x2="470.0" y2="335.0" stroke="#c0392b" stroke-width="0.8" stroke-dasharray="4 3" />
 <line x1="440.0" y1="365.0" x2="440.0" y2="305.0" stroke="#c0392b" stroke-width="0.8" stroke-dasharray="4 3" />
+<line x1="426.0" y1="335.0" x2="370.0" y2="357.0" stroke="#c0392b" stroke-width="1.4" />
+<circle cx="370.0" cy="357.0" r="3.0" fill="#c0392b" stroke="#c0392b" stroke-width="1" />
+<text x="178.0" y="361.0" font-size="12" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">PIVOT AXLE: Ø8 × 330 steel rod</text>
+<text x="178.0" y="361.0" font-size="12" text-anchor="start" font-weight="bold" fill="#c0392b">PIVOT AXLE: Ø8 × 330 steel rod</text>
+<text x="178.0" y="376.0" font-size="11" text-anchor="start" font-weight="normal" fill="#fff" stroke="#fff" stroke-width="4">runs along Y (into the page), seen end-on</text>
+<text x="178.0" y="376.0" font-size="11" text-anchor="start" font-weight="normal" fill="#c0392b">runs along Y (into the page), seen end-on</text>
+<text x="178.0" y="389.0" font-size="11" text-anchor="start" font-weight="normal" fill="#fff" stroke="#fff" stroke-width="4">through both uprights; 2 collars + 2 KP08 blocks</text>
+<text x="178.0" y="389.0" font-size="11" text-anchor="start" font-weight="normal" fill="#c0392b">through both uprights; 2 collars + 2 KP08 blocks</text>
 <path d="M 740.0 335.0 A 300 300 0 0 0 733.4 272.6" fill="none" stroke="#2b6cb0" stroke-width="1.2" marker-end="url(#arr)"/>
 <line x1="440.0" y1="335.0" x2="760.0" y2="335.0" stroke="#2b6cb0" stroke-width="0.8" stroke-dasharray="3 3" />
 <text x="680.0" y="369.0" font-size="12" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">±12° max</text>
@@ -212,7 +220,7 @@
 <text x="62.0" y="667.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >Frame under the board: battens 48 × 24 mm (S2 shown; S1, S3 see Fig. 2)</text>
 <circle cx="44.0" cy="682.0" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="44.0" y="686.0" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">5</text>
-<text x="62.0" y="686.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >Pivot: Ø8 mm steel rod in 2× KP08 pillow blocks, 190 mm above base</text>
+<text x="62.0" y="686.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >PIVOT AXLE: Ø8 × 330 mm steel rod along Y, 2× KP08 blocks, 190 mm high</text>
 <circle cx="44.0" cy="701.0" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="44.0" y="705.0" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">6</text>
 <text x="62.0" y="705.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >Hard stop: wooden block 143 mm high with felt pad, at x = ±290</text>

@@ -1,0 +1,6 @@
+# Tools for cad/ocean_rig.py (development only, not shipped). Versions the model was built with.
+cadquery==2.8.0
+trimesh==5.2.2
+numpy
+pillow
+# For the renders (cad/render_blender.py), in a separate environment: bpy==5.3.0

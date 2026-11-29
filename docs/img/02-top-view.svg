@@ -27,8 +27,8 @@
 <rect x="374.6" y="312.3" width="40.8" height="20.4" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
 <rect x="374.6" y="567.3" width="40.8" height="20.4" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.5" rx="0" />
 <rect x="391.6" y="309.8" width="6.8" height="280.5" fill="#d6dbe0" stroke="#5f6b77" stroke-width="1" rx="0" />
-<rect x="388.2" y="334.4" width="13.6" height="8.5" fill="#8a96a3" stroke="#333" stroke-width="1" rx="0" />
-<rect x="388.2" y="557.1" width="13.6" height="8.5" fill="#8a96a3" stroke="#333" stroke-width="1" rx="0" />
+<rect x="388.2" y="332.7" width="13.6" height="8.5" fill="#8a96a3" stroke="#333" stroke-width="1" rx="0" />
+<rect x="388.2" y="558.8" width="13.6" height="8.5" fill="#8a96a3" stroke="#333" stroke-width="1" rx="0" />
 <rect x="378.0" y="382.0" width="34.0" height="13.6" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.4" rx="2" />
 <rect x="378.0" y="504.4" width="34.0" height="13.6" fill="#b9c1c9" stroke="#5f6b77" stroke-width="1.4" rx="2" />
 <rect x="718.0" y="411.8" width="102.0" height="76.5" fill="#e9c887" stroke="#9a7335" stroke-width="1.4" rx="0" />
@@ -51,6 +51,19 @@
 <rect x="80.5" y="437.2" width="15.3" height="25.5" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" />
 <rect x="382.2" y="135.5" width="25.5" height="15.3" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" />
 <rect x="382.2" y="749.2" width="25.5" height="15.3" fill="#f1d9a8" stroke="#9a7335" stroke-width="1.2" rx="0" />
+<line x1="322.8" y1="590.2" x2="322.8" y2="309.8" stroke="#c0392b" stroke-width="1.2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="322.8" y="446.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4" transform="rotate(-90.0 322.8 446.0)">pivot rod 330 (Ø8)</text>
+<text x="322.8" y="446.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#c0392b" transform="rotate(-90.0 322.8 446.0)">pivot rod 330 (Ø8)</text>
+<text x="405.2" y="283.4" font-size="12" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">PIVOT AXLE: Ø8 steel rod, 330 long</text>
+<text x="405.2" y="283.4" font-size="12" text-anchor="start" font-weight="bold" fill="#c0392b">PIVOT AXLE: Ø8 steel rod, 330 long</text>
+<text x="406.9" y="340.9" font-size="11" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">shaft collar</text>
+<text x="406.9" y="340.9" font-size="11" text-anchor="start" font-weight="bold" fill="#5f6b77">shaft collar</text>
+<text x="406.9" y="567.0" font-size="11" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">shaft collar</text>
+<text x="406.9" y="567.0" font-size="11" text-anchor="start" font-weight="bold" fill="#5f6b77">shaft collar</text>
+<text x="417.1" y="392.8" font-size="11" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">KP08 block</text>
+<text x="417.1" y="392.8" font-size="11" text-anchor="start" font-weight="bold" fill="#5f6b77">KP08 block</text>
+<text x="417.1" y="515.2" font-size="11" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">KP08 block</text>
+<text x="417.1" y="515.2" font-size="11" text-anchor="start" font-weight="bold" fill="#5f6b77">KP08 block</text>
 <line x1="395.0" y1="777.2" x2="395.0" y2="122.8" stroke="#c0392b" stroke-width="1.0" stroke-dasharray="10 4 2 4" />
 <text x="403.0" y="160.8" font-size="12" text-anchor="start" font-weight="bold" fill="#fff" stroke="#fff" stroke-width="4">pivot axis (Y)</text>
 <text x="403.0" y="160.8" font-size="12" text-anchor="start" font-weight="bold" fill="#c0392b">pivot axis (Y)</text>
@@ -71,9 +84,9 @@
 <line x1="439.2" y1="526.5" x2="412.0" y2="511.2" stroke="#1f2933" stroke-width="1.0" />
 <circle cx="439.2" cy="526.5" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="439.2" y="530.5" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">6</text>
-<line x1="350.8" y1="561.4" x2="388.2" y2="561.4" stroke="#1f2933" stroke-width="1.0" />
-<circle cx="350.8" cy="561.4" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
-<text x="350.8" y="565.4" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">7</text>
+<line x1="350.8" y1="563.0" x2="388.2" y2="563.0" stroke="#1f2933" stroke-width="1.0" />
+<circle cx="350.8" cy="563.0" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
+<text x="350.8" y="567.0" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">7</text>
 <line x1="711.2" y1="405.8" x2="735.0" y2="433.0" stroke="#1f2933" stroke-width="1.0" />
 <circle cx="711.2" cy="405.8" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="711.2" y="409.8" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">8</text>
@@ -141,7 +154,7 @@
 <text x="898.0" y="230.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >KP08 pillow blocks, 2×, under S1 (Y = ±72)</text>
 <circle cx="880.0" cy="250.0" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="880.0" y="254.0" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">7</text>
-<text x="898.0" y="254.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >Pivot rod Ø8 × 330 + shaft collar (along Y)</text>
+<text x="898.0" y="254.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >PIVOT AXLE: Ø8 × 330 rod + 2 collars (along Y)</text>
 <circle cx="880.0" cy="274.0" r="10.0" fill="#ffffff" stroke="#1f2933" stroke-width="1.6" />
 <text x="880.0" y="278.0" font-size="12" font-weight="bold" fill="#1f2933" text-anchor="middle">8</text>
 <text x="898.0" y="278.0" font-size="12" fill="#1f2933" text-anchor="start" font-weight="normal" >Slot clevis plates, hang below the S2 end</text>

@@ -13,3 +13,5 @@ release-out/
 # Nix dev shells
 /result
 .pip/
+# Python caches
+__pycache__/
