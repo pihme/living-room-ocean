@@ -4,7 +4,7 @@ This file is for the coding agent working in this repo. Read it at the start of 
 
 ## What this repo is
 
-**Living Room Ocean** is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room. Stage 1 runs on its own once switched on; stage 2 adds controls (button, timer, phone app) and an optional microphone. The repo is private and in the concept stage: no hardware has been ordered and there is no firmware yet (only the CAD scripts in `cad/`). Spec and decisions: `SPEC.md`. User docs: `README.md`.
+**Living Room Ocean** is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room. Stage 1 runs on its own once switched on; stage 2 adds controls (button, timer, phone app) and an optional microphone. The repo is in the concept stage: no hardware has been ordered and there is no firmware yet (only the CAD scripts in `cad/`). Spec and decisions: `SPEC.md`. User docs: `README.md`.
 
 License: **PolyForm Noncommercial 1.0.0** (`LICENSE`). Source-available, not OSI Open Source. Do not relicense to Apache/MIT/GPL.
 
@@ -55,7 +55,7 @@ Team roles, labels, handover, merging and release mode: `docs/agents/team.md`. S
 
 ### Website
 
-- No site yet while the repo is private. If one is added later, it is generated onto `gh-pages` from outside this repo; never edit `gh-pages` by hand or merge it into `main`, and the repo description is the site tagline.
+- No site yet. If one is added later, it is generated onto `gh-pages` from outside this repo; never edit `gh-pages` by hand or merge it into `main`, and the repo description is the site tagline.
 
 ## Do not invent
 
