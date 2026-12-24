@@ -14,7 +14,7 @@ A 70 cm ocean drum is tilted slowly by one small, quiet stepper motor so that th
 | [`variant-a-board-screw.md`](variant-a-board-screw.md) | **A**: board on a centre pivot, lead screw drive (the first proposal) |
 | [`variant-b-board-string.md`](variant-b-board-string.md) | **B**: the same board and frame, string loop drive |
 | [`variant-c-slat-bellows.md`](variant-c-slat-bellows.md) | **C**: one slat on an end pivot, lead screw drive ("bellows") |
-| [`variant-d-slat-string.md`](variant-d-slat-string.md) | **D**: the same slat, 2:1 string winch over a portal ("bellows" with a string) |
+| [`variant-d-slat-string.md`](variant-d-slat-string.md) | **D**: the same slat, built low (the base plate is the lower stop), 2:1 string winch over a portal ("bellows" with a string) |
 | [`common.md`](common.md) | parts shared by all: electronics, power, motion patterns, driver noise, sensorless homing, electronics BOM |
 | [`../cad/README.md`](../cad/README.md) | 3D model, exports, renders |
 
@@ -49,11 +49,11 @@ All four renders below use **the same camera**, level pose, so that they can be 
 
 *Variant C in the 3D model, slat level. The lead screw drive stands at the free end (right).*
 
-**D: the same slat with a 2:1 string ("bellows" with a string).** The slat, axle, pads and stops are exactly C's. A single string lifts the free end from above (a string can only pull), gravity brings it down, the motor winds and pays out. The string needs a **portal**: a tall post with an arm and a fixed idler pulley over the free end (top 456 mm above the base). The line is reeved **2:1**: fixed under the arm, down around a small pulley on the slat, up over the idler, down to the winch on the base. That halves the force on the line and gives a **reserve of 2.6× at 0.6 A**, with no spring and no screw. The price: the spool turns twice as fast (the full storm pattern needs 375 rpm and is an open point) and a stall at the upper stop pulls 50 N at the slat. Drawings: [D1 to D7](variant-d-slat-string.md).
+**D: the same slat with a 2:1 string ("bellows" with a string).** The slat, axle type, pads and upper stop are C's, but D is built **low**: the axle is only 32 mm above the base and the base plate is the lower stop (a thin felt pad), so the drum top is 162 mm above the table. A single string lifts the free end from above (a string can only pull), gravity brings it down, the motor winds and pays out. The string needs a **portal**: a post with an arm and a fixed idler pulley over the free end (top 308 mm above the base, 146 mm above the drum). The electronics box and the power box stand beside the winch. The line is reeved **2:1**: fixed under the arm, down around a small pulley on the slat, up over the idler, down to the winch on the base. That halves the force on the line and gives a **reserve of 2.6× at 0.6 A**, with no spring and no screw. The price: the spool turns twice as fast (the full storm pattern needs 375 rpm and is an open point) and a stall at the upper stop pulls 50 N at the slat. Drawings: [D1 to D8](variant-d-slat-string.md).
 
 ![Variant D: slat + string, 2:1](img/3d/3d-cmp-D-slat-string.png)
 
-*Variant D in the 3D model, slat level. The portal with the idler pulley stands behind the free end (right); the line runs down to a pulley on the slat and back up over the idler to the winch. Close-up of the 2:1 reeving: [variant D, Figure D7](variant-d-slat-string.md).*
+*Variant D in the 3D model, slat level, lowered layout. The portal with the idler pulley stands behind the free end (right); the line runs down to a pulley on the slat and back up over the idler to the winch; the blue box is the electronics, the orange one (partly hidden behind the portal) the power. Close-up of the 2:1 reeving: [variant D, Figure D7](variant-d-slat-string.md).*
 
 ## 4. Comparison
 
@@ -62,9 +62,9 @@ Basis: drum 902 g, design value for the beads 250 g, safety factor 1.8, NEMA 17 
 | | **A** board + screw | **B** board + string loop | **C** slat + screw | **D** slat + string |
 |---|---|---|---|---|
 | Support under the drum | board 740 × 740 × 8 mm | the same board | one slat 820 × 120 × 18 mm on 2 pads | the same slat |
-| Pivot | rod under the board centre, 190 mm high | the same | rod at the slat end, 180 mm high | the same |
+| Pivot | rod under the board centre, 190 mm high | the same | rod at the slat end, 180 mm high | rod at the slat end, **32 mm high**; the slat lands on the base plate |
 | Drive | lead screw, lever 0.40 m, clevis slot 35 mm | closed string loop, 290 mm | lead screw, lever 0.76 m, clevis slot 20 mm | one string from above, **2:1** with a pulley on the slat, lever 0.77 m |
-| Needs a tall post | no | no | no | **yes, a portal (456 mm top)** |
+| Needs a tall post | no | no | no | **yes, a portal (308 mm top)** |
 | Tilt range (working assumption, TODO) | ±12° hard, ±11° software | ±12° hard | ±5° hard, ±4° software | ±5° hard, ±4° software |
 | Tilting mass | 3.51 kg | 3.51 kg | 2.18 kg | 2.16 kg |
 | Design torque about the pivot | 2.5 Nm | 2.5 Nm | 14.4 Nm | 14.1 Nm |
@@ -73,24 +73,24 @@ Basis: drum 902 g, design value for the beads 250 g, safety factor 1.8, NEMA 17 
 | **Motor reserve at 0.6 A** (0.141 Nm) | **5.3×** | **2.9×** | **1.8×** | **2.6×** |
 | **Motor reserve at 1.0 A** (0.235 Nm) | about 9× | about 4.8× | about 2.9× | about 4.3× |
 | Helper spring needed | no | no (tension spring in the loop) | no (not recommended) | no (the 2:1 replaces it; a spring is not recommended) |
-| Modelled mechanical pieces¹ | 37 | 39 | 35 | **37** |
-| BOM lines (stage 1) | 21 | 24 | 23 | 25 |
+| Modelled mechanical pieces¹ | 37 | 39 | 35 | **35** |
+| BOM lines (stage 1) | 21 | 24 | 23 | 24 |
 | Stage 1 cost, own plate, no mat² | 143.91 € | 136.41 € | – (no board needed) | – (no board needed) |
-| **Stage 1 cost, everything bought**² | **169.05 €** | **161.55 €** | **151.81 €** (146.31 € with sensorless homing) | **149.41 €** (143.91 € with sensorless homing) |
-| Stage 1 + stage 2, everything bought | 174.65 € | 167.15 € | 157.41 € | 155.01 € |
-| Footprint, height (drum top / highest part) | base 820 × 360 mm, 304 / 316 mm | the same, 304 / 304 mm | base 980 × 360 mm, 310 / 323 mm | base 980 × 360 mm, 310 / **456 mm** |
+| **Stage 1 cost, everything bought**² | **169.05 €** | **161.55 €** | **151.81 €** (146.31 € with sensorless homing) | **146.41 €** (143.91 € with sensorless homing) |
+| Stage 1 + stage 2, everything bought | 174.65 € | 167.15 € | 157.41 € | 152.01 € |
+| Footprint, height (drum top / highest part) | base 820 × 360 mm, 304 / 316 mm | the same, 304 / 304 mm | base 980 × 360 mm, 310 / 323 mm | base 980 × 360 mm, **162** / 308 mm |
 | Noise (expected, not measured) | brass nut and screw can squeal; very low speed | lowest expected; a loose line can hum | like A; slat and pads can buzz | like B (motor only, line on pulleys, three pulleys); slat and pads can buzz |
 | Precision | very fine, no stretch | fine, stretch about 0.1° | very fine, no stretch | fine, stretch about 0.1° to 0.2° (longer line) |
-| Holding with power off | cogging holds | settles on a hard stop | cogging holds | **may sink to the lower stop, slowly (about 0.5 m/s, rough estimate); cogging almost holds** |
+| Holding with power off | cogging holds | settles on a hard stop | cogging holds | **may fall onto the felt on the base: free end about 0.5 m/s, line about 1.0 m/s (rough estimate); cogging almost holds** |
 | Soldering | none | none; UART for sensorless homing may need a solder bridge | none (the same note if sensorless homing is chosen) | none (the same note) |
 | Complexity for a beginner | screw and coupler alignment, slot clevis, pivot alignment, board and battens | pivot alignment, line routing, knots, spring, UART for StallGuard | the A pivot and the A drive, but only one slat and a stop pair | the A pivot, a winch, a portal with a pulley, a movable pulley, line reeving and winding |
-| Main risks | alignment, squeal, board sag | line slip, creep, knots, StallGuard tuning | **drum tips sideways on a narrow support**, thin motor reserve | the same tipping risk, line end on the spool, tall portal, **spool speed for storms**, 50 N stall at the upper stop, may thump down when power is lost |
+| Main risks | alignment, squeal, board sag | line slip, creep, knots, StallGuard tuning | **drum tips sideways on a narrow support**, thin motor reserve | the same tipping risk, line end on the spool, portal (308 mm), **spool speed for storms**, 50 N stall at the upper stop, falls onto a 3 mm felt on the base when power is lost |
 | Speed limit effect | storm pattern reachable | reachable | amplitude 2.9° at a 4 s period at the 60 mm/s limit (5.8° at 8 s) | not limited by a screw, but the spool turns twice as fast: 203 rpm at 60 mm/s, **375 rpm at the storm rate (open point)** |
 | Status | documented, fallback | documented, untested | documented | **the bellows concept as the owner described it, with the 2:1 he liked** (not a recorded decision) |
 
-¹ Modelled mechanical pieces without drum rim and skins (2), electronics boxes (2) and rubber feet (4): the totals in the model are 45 (A), 47 (B), 43 (C) and 45 (D). Fasteners, wires and electronics modules are not counted. C has only **two pieces fewer than A**, because the screw drive stays. D has twelve pieces of its own (portal post and arm, fixed idler with axle bolt and bracket, movable pulley with axle bolt and bracket, dead-end eye, spool, line, motor foot block) in place of the ten of the screw group (screw, nut, coupler, carriage, clevis plates and cap, cross pin, two dampers), so it ends two pieces above C and level with A.
+¹ Modelled mechanical pieces without drum rim and skins (2), electronics boxes (2) and rubber feet (4): the totals in the model are 45 (A), 47 (B), 43 (C) and 43 (D). Fasteners, wires and electronics modules are not counted. C has only **two pieces fewer than A**, because the screw drive stays. D has twelve pieces of its own (portal post and arm, fixed idler with axle bolt and bracket, movable pulley with axle bolt and bracket, dead-end eye, spool, line, motor foot block) in place of the ten of the screw group (screw, nut, coupler, carriage, clevis plates and cap, cross pin, two dampers). It also drops the three pieces of C's lower stop (stop block, felt pad, lower endstop module) because the base plate is its lower stop, and adds one felt pad on the base. So D ends **level with C** (35) and two below A (the first, tall D had 37).
 
-² Prices are estimates. "Everything bought" means board and mat for A and B (13.14 € and 12.00 €), and the slat, longer base plate and seat pads for C and D. C is **1.81 € above the 150 € budget** without sensorless homing; D is 0.59 € under it (stage 1 only; with stage 2 it is 5.01 € over unless homing is sensorless). The 2:1 costs 2.50 € more than the earlier 1:1 layout of D (146.91 €). Stage 2 adds 5.60 € (microphone and buttons). Details in the variant documents and in [`common.md`](common.md).
+² Prices are estimates. "Everything bought" means board and mat for A and B (13.14 € and 12.00 €), and the slat, longer base plate and seat pads for C and D. C is **1.81 € above the 150 € budget** without sensorless homing; D is 3.59 € under it (stage 1 only; with stage 2 it is 2.01 € over unless homing is sensorless). The 2:1 costs 2.50 € more than a 1:1 layout would; lowering D saved 3.00 € (one endstop module; the first tall D was 149.41 €). Stage 2 adds 5.60 € (microphone and buttons). Details in the variant documents and in [`common.md`](common.md).
 
 ## 5. How to read the numbers
 
@@ -124,18 +124,18 @@ What depends on the angles: stop heights, travel, screw length (C), portal heigh
 - **No variant is decided.** In the session of 29 Nov 2026 the owner said he wants to follow the bellows concept further and that the first bellows draft was too complicated for him. He had always seen the bellows with a string, so the string version is documented as **variant D**; **C** (the same slat with a lead screw) stays documented as it was. The owner liked the 2:1 pulley for D, so D is documented with the 2:1 as its default drive.
 - A and B stay documented as they were, as the reference and the fallback.
 - The first bellows draft (full board on hinges, portal, string, gas strut) is **superseded**; its numbers (12 to 13.6 Nm, margin 1.3× without a lifting aid) are kept in `cad/drive_calcs.py` for the record.
-- Weak points to check first: **C**: the thin motor reserve (use about 1.0 A), the lateral stability of the drum on the narrow slat, the budget (151.81 €). **D**: the same stability question, the tall portal, the line end on the spool, the spool speed for the storm pattern (375 rpm), the 50 N stall at the upper stop, and what happens when power is lost.
+- Weak points to check first: **C**: the thin motor reserve (use about 1.0 A), the lateral stability of the drum on the narrow slat, the budget (151.81 €). **D**: the same stability question, the portal, the line end on the spool, the spool speed for the storm pattern (375 rpm), the 50 N stall at the upper stop, and what happens when power is lost.
 
 ## 8. Decisions and open questions for the owner
 
 1. **Tilt angles** (section 6): the hand test.
 2. **Variant**: which of the four? Direction given: the bellows with a string (D, with the 2:1 pulley). C is the same slat with a screw (no portal, more robust). A is the fallback; keep or drop B?
-3. **Portal** (D): is a post 456 mm tall beside the drum acceptable? It is 150 mm above the drum.
+3. **Portal** (D): is a post 308 mm tall beside the drum acceptable? It is 146 mm above the drum top (162 mm). Is the base plate as the lower stop OK (no lower endstop switch, a 3 mm felt pad; a fall onto it is a thump)?
 4. **Slat width** for C and D: 120 mm (default) or wider (150 mm: about +0.7 Nm).
 5. **Motor current**: C needs about 1.0 A instead of 0.6 A; D with the 2:1 pulley does not (2.6× at 0.6 A). A helper spring is not recommended.
-6. **Budget**: is 150 € a hard limit? C stage 1 is 151.81 € (146.31 € with sensorless homing), D 149.41 € (143.91 €), A with board and mat is 169.05 €.
+6. **Budget**: is 150 € a hard limit? C stage 1 is 151.81 € (146.31 € with sensorless homing), D 146.41 € (143.91 €), A with board and mat is 169.05 €.
 7. **Homing**: two endstop switches, or sensorless homing with StallGuard (needs the driver's UART; check that the chosen TMC2209 module needs no soldering).
-8. **Power off** (D): the slat may sink to the lower stop (slowly, about 0.5 m/s, rough estimate); park before switching off, or add a brake or controlled shutdown.
+8. **Power off** (D): the slat may fall onto the felt pad on the base (free end about 0.5 m/s, line about 1.0 m/s, rough estimate); park before switching off, or add a brake, a softer pad or a controlled shutdown.
 9. **Stage 2 scope**: only microphone and buttons, or display and tilt sensor too?
 10. **Beads**: weigh them if possible. The torque margin shrinks if they weigh more than 250 g.
 11. **Drum**: is the lower skin flush with the rim? (The seat pads of C and D are 8 mm.)
@@ -147,7 +147,7 @@ What depends on the angles: stop heights, travel, screw length (C), portal heigh
 - Version 2 (the documents A and B): 902 g measured, board allowed under the drum, the lead screw drive, ±12°.
 - Alternatives added later: B (string), the first bellows draft (edge hinge with string and strut, now superseded) and a screw variant of it (calculated only).
 - The split into one document per variant and this overview: variant C redesigned as a single slat on an end pivot (lead screw drive).
-- Variant D added: the same slat with a string winch over a portal, first with a 1:1 line (reserve 1.3× at 0.6 A), then with a 2:1 movable pulley as the default (2.6×) after the owner liked that option.
+- Variant D added: the same slat with a string winch over a portal, first with a 1:1 line (reserve 1.3× at 0.6 A), then with a 2:1 movable pulley as the default (2.6×) after the owner liked that option. Later lowered: the axle at 32 mm and the base plate as the lower stop (drum top 162 mm, portal top 308 mm), the electronics and power boxes beside the winch.
 
 ## 10. Source notes
 

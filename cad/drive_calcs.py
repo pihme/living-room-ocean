@@ -111,8 +111,15 @@ def report():
 
     # ---------------- D: single slat on an end pivot, string winch, 2:1 movable pulley on the slat, fixed idler on a portal
     out.append("")
-    out.append("D slat on an end pivot, 2:1 string: spool on the base -> fixed idler on the portal arm (H = 420 mm) -> movable pulley on the slat "
-               "(x = 766 mm) -> dead-end eye under the arm (x = 760 mm)")
+    # lowered layout: the base plate is the lower stop (free end X = 780 lands on a 3 mm felt pad at -5 deg) and the whole string layout moves down
+    ZA_D = round(3.0 + 780.0 * math.sin(math.radians(5.0)) - 39.0 * math.cos(math.radians(5.0)) + 0.05, 1)
+    H_D = ZA_D + 240.0
+    out.append(f"D slat on an end pivot (axle {ZA_D:.1f} mm above the base, the base is the lower stop), 2:1 string: spool on the base -> fixed idler on the portal arm "
+               f"(H = {H_D:.1f} mm) -> movable pulley on the slat (x = 766 mm) -> dead-end eye under the arm (x = 760 mm)")
+    z_under = ZA_D + 39.0
+    out.append(f"   heights at level: axle {ZA_D:.1f} mm, slat underside {z_under:.1f} mm, slat top {z_under + 18:.1f} mm, drum top {z_under + 18 + 8 + 65:.1f} mm, "
+               f"portal top {H_D + 36:.1f} mm (before: 180 / 219 / 237 / 310 / 456); at +5 deg the drum top rises to "
+               f"{ZA_D + 700 * math.sin(math.radians(5)) + 130 * math.cos(math.radians(5)):.0f} mm")
     LA = 0.766                                       # lever of the movable pulley axle
     dd = slat_model(m_drive=0.035, x_drive=LA, drive_name="movable pulley, bracket, bolt, line")
     for name, mm, x in dd["parts"]:
@@ -120,7 +127,8 @@ def report():
     out.append(f"   tilting mass {dd['m_total']:.2f} kg, static torque {dd['static']:.2f} Nm, beads at the free-end rim +{dd['beads']:.2f} Nm, "
                f"worst case {dd['worst']:.2f} Nm, design (x{SAFETY}) {dd['design']:.2f} Nm")
     # real 2:1 geometry. Pulley axle 71 mm above the axle line at level (slat top 57 + 14), effective radius 5.65 mm.
-    ZA, H, XI, XA, ZAE = 180.0, 420.0, 790.0, 760.0, 424.0
+    ZA, H, XI, XA = ZA_D, H_D, 790.0, 760.0
+    ZAE = H + 3.5
     XP, ZP, RE = 766.0, 71.0, 5.65
     best = None
     for tdeg in (-5, 0, 5):
@@ -150,7 +158,7 @@ def report():
     out.append(f"   inertia about the pivot about {I:.2f} kg m2 (estimate)")
     travel = 2 * LA * math.sin(math.radians(5))
     # 1:1 comparison (the first layout of D, an eye on the slat; no longer modelled) and helper-spring options
-    ZA, H, XT = 180.0, 420.0, 784.35
+    ZA, H, XT = ZA_D, H_D, 784.35
     worst_angle = 0.0
     for tdeg in (-5, 0, 5):
         t = math.radians(tdeg)
@@ -187,14 +195,18 @@ def report():
         i_refl = I_ROTOR * (ratio * LA / r) ** 2
         net = (Fs - ratio * f_cog) * LA
         w = math.sqrt(max(0.0, 2 * net * math.radians(10) / (I + i_refl)))
+        v_end = w * 0.780                                  # free end of the slat (X = 780)
+        v_line = ratio * w * LA                            # line speed (the movable pulley moves w * LA)
+        t_fall = 2 * 2 * 0.780 * math.sin(math.radians(5)) / v_end if v_end > 0 else float("inf")
         out.append(f"   unpowered at {ratio}:1: cogging holds {ratio * f_cog:.1f} N at the slat against {Fs:.1f} N static ({t_min / LA:.1f} N with the beads at the pivot-side rim); "
-                   f"rotor inertia reflected to the pivot {i_refl:.2f} kg m2; from +5 deg the slat arrives at about {w:.1f} rad/s = {w * LA:.1f} m/s at the free end "
-                   f"(rough estimate: cogging treated as a constant counter-force, felt stop)")
+                   f"rotor inertia reflected to the pivot {i_refl:.2f} kg m2; if it falls from +5 deg the free end lands on the felt on the base at about {v_end:.2f} m/s, "
+                   f"the line runs at about {v_line:.2f} m/s, the fall takes about {t_fall:.1f} s (rough estimate: cogging treated as a constant counter-force, constant acceleration); "
+                   f"stopping in 1.5 mm of felt would be about {v_end ** 2 / (2 * 0.0015) / g:.0f} g (very rough)")
     Fstall = T_HOLD_06 / r
     out.append(f"   stall against the upper stop at 0.6 A: {Fstall:.0f} N on the line = {2 * Fstall:.0f} N at the slat = {2 * Fstall * LA:.0f} Nm about the pivot "
                f"(2:1; C screw: 25 Nm); at 1.0 A {T_HOLD_10 / r:.0f} N on the line = {2 * T_HOLD_10 / r * LA:.0f} Nm")
     out.append(f"   portal arm load (design, 2:1): dead end {T_des:.0f} N and idler {2 * T_des:.0f} N downwards, 90 and 60 mm from the post face: "
-               f"{T_des * 0.09 + 2 * T_des * 0.06:.1f} Nm at the post joint; at a stall (0.6 A) {Fstall * 0.09 + 2 * Fstall * 0.06:.1f} Nm; top of the arm 456 mm above the base")
+               f"{T_des * 0.09 + 2 * T_des * 0.06:.1f} Nm at the post joint; at a stall (0.6 A) {Fstall * 0.09 + 2 * Fstall * 0.06:.1f} Nm; top of the arm {H_D + 36:.0f} mm above the base")
     out.append(f"   line stays taut: gravity torque {t_min:.1f} Nm even with all beads at the pivot-side rim, {t_min / I:.0f} rad/s2 free-fall acceleration of the slat")
 
     # ---------------- superseded first bellows idea

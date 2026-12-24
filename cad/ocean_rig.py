@@ -306,16 +306,18 @@ def gt2_pulley(x, y_mid, z, width=8.0, bore=5.0):
     return s.cut(cyl("y", x, z, bore / 2, y0 - 2, y1 + 2))
 
 
-def motor_on_plate(add, x, z, y_face=5.0):
-    """NEMA 17 with its shaft along -Y, fixed to a vertical plywood plate on a foot block."""
+def motor_on_plate(add, x, z, y_face=5.0, plate_x=None):
+    """NEMA 17 with its shaft along -Y, fixed to a vertical plywood plate on a foot block.
+    plate_x = (x0, x1) narrows and shifts plate and foot block (default: 90 mm wide, centred on the motor)."""
+    px0, px1 = plate_x if plate_x else (x - 45, x + 45)
     m, mh = 42.0, 40.0
     body = fuse(box(x - m / 2, x + m / 2, y_face, y_face + mh, z - m / 2, z + m / 2),
                 cyl("y", x, z, 11, y_face - 2, y_face),
                 cyl("y", x, z, 2.5, y_face - 24, y_face))
     add("nema17_motor", "NEMA 17 stepper motor 42 x 42 x 40", body, "motor", "fixed")
-    plate = box(x - 45, x + 45, y_face - 12, y_face, 15, z + 45).cut(cyl("y", x, z, 11.2, y_face - 20, y_face + 5))
+    plate = box(px0, px1, y_face - 12, y_face, 15, z + 45).cut(cyl("y", x, z, 11.2, y_face - 20, y_face + 5))
     add("motor_mount_plate", "Motor mount plate (vertical, plywood 12 mm)", plate, "plywood", "fixed")
-    add("motor_foot", "Motor foot block", box(x - 45, x + 45, y_face - 12, y_face + 40, 0, 15), "wood", "fixed")
+    add("motor_foot", "Motor foot block", box(px0, px1, y_face - 12, y_face + 40, 0, 15), "wood", "fixed")
 
 
 def add_string_drive(add, p, tilt_deg):
@@ -377,6 +379,19 @@ PC = dict(
     str_H=420.0, str_xi=790.0, str_xe=766.0, str_xa=760.0, str_y=-13.5,
 )
 
+# Variant D, lowered layout: the base plate is the lower stop, so the axle can sit low. The slat free end (X = 780) lands on a felt
+# pad on the base at the lower hard stop. ZA follows from that landing: the underside corner of the slat is at z = felt_t at tilt_lo.
+#   ZA = felt_t - (x_end * sin(tilt_lo) + 39 * cos(tilt_lo))       (39 mm = KP08 block 15 + cross batten 24 under the slat)
+_ZA_D = round(3.0 + 780.0 * math.sin(math.radians(5.0)) - 39.0 * math.cos(math.radians(5.0)) + 0.05, 1)   # felt 3 mm, free end X = 780, tilt_lo = -5
+PD = dict(
+    ZA=_ZA_D,                       # about 32.2 mm (C: 180 mm)
+    str_H=_ZA_D + 240.0,            # portal idler: the whole string layout moves down with the slat (same geometry as at ZA = 180, H = 420)
+    str_xs=811.0,                   # winch spool X: motor body starts at X = 790, clear of the slat end (X <= 782 over the tilt range)
+    plate_x=(790.0, 846.0),         # motor plate and foot block
+    land_x=(748.0, 788.0), land_y=55.0,                 # felt landing pad on the base (X range, half width Y)
+    box_x=(790.0, 898.0), box_y=(55.0, 175.0), box_h=70.0,   # electronics box (-Y side) and power box (+Y side) beside the winch
+)
+
 
 def slat_z(p, x, tilt_deg, rel):
     """World Z of the point at slat coordinate x and height `rel` above the slat underside (level), tilt about (0, ZA)."""
@@ -398,8 +413,8 @@ def add_slat_string(add, p, tilt_deg, zs1):
     The movable pulley halves the force on the line and doubles the line travel. Gravity keeps the line taut."""
     ZA, H, xi, xp, xa, yl = p["ZA"], p["str_H"], p["str_xi"], p["str_xe"], p["str_xa"], p["str_y"]
     zs = 60.0
-    xs = xi + 2 * R_EFF                         # spool centre: its left tangent is the right (vertical) line leg
-    motor_on_plate(add, xs, zs)
+    xs = p.get("str_xs", xi + 2 * R_EFF)         # spool centre (default: its left tangent is the vertical line leg under the idler)
+    motor_on_plate(add, xs, zs, plate_x=p.get("plate_x"))
     add("gt2_spool", "GT2 16T pulley used as winch spool (line end clamped, about 8 turns)", gt2_pulley(xs, yl, zs), "steel", "fixed")
     add("gt2_idler", "GT2 16T idler pulley on the portal arm", gt2_pulley(xi, yl, H), "steel", "fixed")
     add("idler_axle", "M5 axle bolt (fixed idler)", cyl("y", xi, H, 2.5, yl - 12, yl + 12), "pin", "fixed")
@@ -445,6 +460,8 @@ def add_slat_string(add, p, tilt_deg, zs1):
 def build_slat(tilt_deg=0.0, drive="screw", **over):
     p = dict(P)
     p.update(PC)
+    if drive == "string":
+        p.update(PD)
     p.update(over)
     ZA, LP, LS = p["ZA"], p["LP"], p["LS"]
     ws, st, x0 = p["ws"], p["st"], p["x0"]
@@ -461,7 +478,7 @@ def build_slat(tilt_deg=0.0, drive="screw", **over):
     for i, sy in enumerate((p["upright_y"], -p["upright_y"]), 1):
         u = box(-uw / 2, uw / 2, sy - ut / 2, sy + ut / 2, 0, ZA + 10).cut(
             cyl("y", 0, ZA, p["rod_d"] / 2 + 0.1, sy - ut, sy + ut))
-        add(f"upright_{i}", "Upright 48 x 24 x 190 (batten)", u, "wood", "fixed")
+        add(f"upright_{i}", f"Upright 48 x 24 x {int(round(ZA + 10))} (batten)", u, "wood", "fixed")
     rl = p["rod_len"]
     add("pivot_rod", "Pivot rod, 8 mm steel, 330 mm", cyl("y", 0, ZA, p["rod_d"] / 2, -rl / 2, rl / 2), "steel", "fixed")
     cw = p["collar_w"]
@@ -469,18 +486,23 @@ def build_slat(tilt_deg=0.0, drive="screw", **over):
         c = cyl("y", 0, ZA, p["collar_d"] / 2, sy - cw / 2, sy + cw / 2).cut(cyl("y", 0, ZA, p["rod_d"] / 2, sy - cw, sy + cw))
         add(f"shaft_collar_{i}", "Shaft collar 8 mm", c, "collar", "fixed")
 
-    # stops: lower block under the slat, upper post with an arm over the slat tail
+    # stops: lower block under the slat, upper post with an arm over the slat tail. In D the base plate is the lower stop.
     th_lo, th_hi = p["tilt_lo"], p["tilt_hi"]
-    xl0, xl1 = 640.0, 664.0
-    zlo = slat_z(p, xl1, th_lo, 0.0)
-    add("hard_stop_low", "Lower hard stop block (wood)", box(xl0, xl1, -24, 24, 0, zlo - p["felt_t"]), "wood", "fixed")
-    add("felt_pad_low", "Felt pad", box(xl0, xl1, -24, 24, zlo - p["felt_t"], zlo), "felt", "fixed")
+    if drive == "string":
+        lx0, lx1 = p["land_x"]
+        add("felt_pad_base", "Felt landing pad on the base (lower stop)", box(lx0, lx1, -p["land_y"], p["land_y"], 0, p["felt_t"]), "felt", "fixed")
+    else:
+        xl0, xl1 = 640.0, 664.0
+        zlo = slat_z(p, xl1, th_lo, 0.0)
+        add("hard_stop_low", "Lower hard stop block (wood)", box(xl0, xl1, -24, 24, 0, zlo - p["felt_t"]), "wood", "fixed")
+        add("felt_pad_low", "Felt pad", box(xl0, xl1, -24, 24, zlo - p["felt_t"], zlo), "felt", "fixed")
     xa0, xa1 = 756.0, p["x_end"]
     zhi = slat_z(p, xa1, th_hi, st)
     add("upper_stop_post", "Upper stop post 24 x 24 (batten)", box(752, 776, 76, 100, 0, zhi + p["felt_t"]), "wood", "fixed")
     add("upper_stop_arm", "Upper stop arm 24 x 80 x 15", box(xa0, xa1, 20, 100, zhi + p["felt_t"], zhi + p["felt_t"] + 15), "wood", "fixed")
     add("felt_pad_up", "Felt pad", box(xa0, xa1, 20, 76, zhi, zhi + p["felt_t"]), "felt", "fixed")
-    add("endstop_module_1", "Endstop module (lower)", box(664, 678, -9, 9, zlo - 30, zlo - 14), "dark", "fixed")
+    if drive != "string":
+        add("endstop_module_1", "Endstop module (lower)", box(664, 678, -9, 9, zlo - 30, zlo - 14), "dark", "fixed")
     add("endstop_module_2", "Endstop module (upper)", box(758, 776, 62, 76, zhi - 44, zhi - 28), "dark", "fixed")
 
     if drive == "screw":
@@ -499,8 +521,14 @@ def build_slat(tilt_deg=0.0, drive="screw", **over):
         add("flexible_coupler", "Flexible coupler 5 to 8 mm", coupler, "coupler", "fixed")
         z0 = p["screw_z0"]
         add("t8_lead_screw", "T8 lead screw, 250 mm, lead 8", cyl("z", LS, 0, p["screw_d"] / 2, z0, z0 + p["screw_len"]), "steel", "fixed")
-    add("electronics_box", "Electronics box (placeholder: ESP32, TMC2209, breadboard)", box(150, 370, -160, -50, 0, 40), "blue", "fixed")
-    add("power_box", "Power box (placeholder: PD adapter, buck, DC jack)", box(150, 370, 60, 160, 0, 40), "orange", "fixed")
+    if drive == "string":
+        bx0, bx1 = p["box_x"]
+        by0, by1 = p["box_y"]
+        add("electronics_box", "Electronics box (placeholder: ESP32, TMC2209, breadboard)", box(bx0, bx1, -by1, -by0, 0, p["box_h"]), "blue", "fixed")
+        add("power_box", "Power box (placeholder: PD adapter, buck, DC jack)", box(bx0, bx1, by0, by1, 0, p["box_h"]), "orange", "fixed")
+    else:
+        add("electronics_box", "Electronics box (placeholder: ESP32, TMC2209, breadboard)", box(150, 370, -160, -50, 0, 40), "blue", "fixed")
+        add("power_box", "Power box (placeholder: PD adapter, buck, DC jack)", box(150, 370, 60, 160, 0, 40), "orange", "fixed")
 
     # ---- tilting group: slat, pivot cross batten, pivot blocks, drum seat, drum, clevis ----
     zf0 = ZA + 15                                  # underside of the cross batten
@@ -650,7 +678,7 @@ def clash_check(angles=(-12, -10, -5, 0, 5, 10, 12), min_vol=0.5, verbose=True, 
 
 
 # Committed export set: (variant, tilt) -> level poses get STEP + STL + GLB, tilted poses GLB only.
-EXPORT_SET = [("A", 0.0), ("A", 10.0), ("B", 0.0), ("B", 10.0), ("C", 0.0), ("C", 4.0), ("C", -4.0), ("D", 0.0), ("D", 4.0), ("D", -4.0)]
+EXPORT_SET = [("A", 0.0), ("A", 10.0), ("B", 0.0), ("B", 10.0), ("C", 0.0), ("C", 4.0), ("C", -4.0), ("D", 0.0), ("D", 4.0), ("D", -5.0)]
 CHECK_ANGLES = {"A": (-12, -11.3, -10, -5, 0, 5, 10, 11.2, 12), "B": (-12, -11.3, -10, -5, 0, 5, 10, 11.2, 12),
                 "C": (-5, -4, -2, 0, 2, 4, 5), "D": (-5, -4, -2, 0, 2, 4, 5)}
 
