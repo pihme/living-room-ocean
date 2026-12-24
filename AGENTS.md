@@ -6,7 +6,7 @@ This file is for the coding agent working in this repo. Read it at the start of 
 
 **Living Room Ocean** is a quiet, USB-powered motor control that slowly tilts an ocean drum so it sounds like waves in the living room. Stage 1 runs on its own once switched on; stage 2 adds controls (button, timer, phone app) and an optional microphone. The repo is in the concept stage: no hardware has been ordered and there is no firmware yet (only the CAD scripts in `cad/`). Spec and decisions: `SPEC.md`. User docs: `README.md`.
 
-License: **PolyForm Noncommercial 1.0.0** (`LICENSE`). Source-available, not OSI Open Source. Do not relicense to Apache/MIT/GPL.
+License: **LGPL-3.0-or-later** for software, firmware and code (including `cad/*.py`), **CERN-OHL-W-2.0** for hardware designs, CAD models/exports, drawings and documentation (`cad/export/`, `docs/`). Overview in `LICENSE`, full texts in `LICENSES/`. Do not change the licenses without the owner's decision.
 
 ## How to work here
 

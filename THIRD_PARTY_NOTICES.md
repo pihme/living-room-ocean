@@ -1,6 +1,6 @@
 # Third-party software
 
-Living Room Ocean itself is licensed under [PolyForm Noncommercial 1.0.0](LICENSE). This file lists the third-party software it contains or runs, with the notices their licenses ask for.
+Living Room Ocean itself is licensed under [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) (software and code) and [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt) (hardware, CAD and documentation); see [LICENSE](LICENSE). This file lists the third-party software it contains or runs, with the notices their licenses ask for.
 
 There are no third-party runtime dependencies yet.
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Other licenses can be negotiated with the copyright holder.
+Open source under [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt) (software and code) and [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt) (hardware, CAD and documentation). See [LICENSE](LICENSE).
 
 ## Contributions
 

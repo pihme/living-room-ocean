@@ -44,4 +44,6 @@ Found a problem? Open an issue.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Third-party software and its licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Software, firmware and code (including the CAD scripts in `cad/`) are licensed under the [GNU Lesser General Public License v3.0 or later](LICENSES/LGPL-3.0-or-later.txt) (`LGPL-3.0-or-later`). Hardware designs, CAD models and exports, drawings and documentation are licensed under the [CERN Open Hardware Licence Version 2 - Weakly Reciprocal](LICENSES/CERN-OHL-W-2.0.txt) (`CERN-OHL-W-2.0`). See [LICENSE](LICENSE) for the overview.
+
+Third-party software and its licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
