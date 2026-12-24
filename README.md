@@ -10,6 +10,14 @@ Not decided yet. Power comes over USB (a power bank works); a mains adapter is f
 
 The hardware proposals are in [docs/overview.md](docs/overview.md): a comparison of four mechanical variants (A board + lead screw, B board + string loop, C one slat on an end pivot with a lead screw, D the same slat with a string winch), with one document per variant, drawings and a bill of materials. They are proposals for the owner's decision, not recorded decisions, and the tilt angles are still a TODO. A parametric 3D model of all four variants is in [cad/](cad/README.md).
 
+## Hardware safety
+
+All designs in this repo are unbuilt, untested concepts; no physical prototype has been tested yet.
+
+- Moving parts create pinch points: at the pivot, at the tilting board or slat, at the lead screw or string/pulley drive, and at the end stops.
+- On power loss, the string-driven variants (notably variant D) are not self-locking, and the lever can drop onto the lower stop or the base plate.
+- Anyone building a prototype does so at their own risk and should verify mechanical clearances, motor current limits, and electrical safety before powering it up.
+
 ## Getting started
 
 ```bash
