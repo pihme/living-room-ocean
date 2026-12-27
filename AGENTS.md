@@ -12,7 +12,7 @@ License: **LGPL-3.0-or-later** for software, firmware and code (including `cad/*
 
 Stack: not decided yet (hardware concept first). Layout: the presets files, plus the hardware proposals in `docs/` (`concept.md` is only an index; start at `docs/overview.md`, then `variant-a-board-screw.md`, `variant-b-board-string.md`, `variant-c-slat-bellows.md`, `variant-d-slat-string.md` and the shared `common.md`; drawings in `docs/img/`, awaiting the owner's decision, not a decision; the tilt angles are a TODO until a hand test) and `cad/` (parametric CadQuery 3D model with a small committed export set and renders, see `cad/README.md`; regenerate with `python cad/ocean_rig.py --all` and the renders in `docs/img/3d/` when the dimensions in the variant documents change; no per-part STL files, no Git LFS for now). Invariants once hardware exists: the motors must stay quiet enough not to drown out the drum, and the build avoids soldering (plug connectors, screw terminals, pre-soldered modules).
 
-- Reference environment: `nix/reference-env` (devShell) is binding for build and test. Run them as `nix develop ./nix/reference-env -c <cmd>`, locally and in CI; local and CI must match. Add language tools there. Extra tools (browsers, native libraries, pinned binaries) each get their own flake under `nix/<purpose>`, and that flake's devShell takes the reference environment with `inputsFrom` when a command needs both. Each `flake.lock` is committed and updated by Dependabot. A lock is a release input when CI builds a released artifact inside that environment and the artifact depends on it (for example the Go toolchain of a released binary): Dependabot then updates it as `fix(deps):`, which cuts a patch release, and the lock is a release path in `.github/release.json`. Other locks are updated as `chore(deps):`. No lock is a release input yet.
+- Reference environment: `nix/reference-env` (devShell) is binding for build and test. Run them as `nix develop ./nix/reference-env -c <cmd>`, locally and in CI; local and CI must match. `-c` takes a single executable, so use `bash -c '...'` for shell syntax. Add language tools there. Extra tools (browsers, native libraries, pinned binaries) each get their own flake under `nix/<purpose>`, and that flake's devShell takes the reference environment with `inputsFrom` when a command needs both. Each `flake.lock` is committed and updated by Dependabot. A lock is a release input when CI builds a released artifact inside that environment and the artifact depends on it (for example the Go toolchain of a released binary): Dependabot then updates it as `fix(deps):`, which cuts a patch release, and the lock is a release path in `.github/release.json`. Other locks are updated as `chore(deps):`. No lock is a release input yet.
 - Tests: `make test` must pass before anything lands on `main` once a `Makefile` exists (there is none yet). Tests stay offline: no real accounts, tokens or live services.
 
 ## Shared rules
@@ -32,6 +32,12 @@ Team roles, labels, handover, merging and release mode: `docs/agents/team.md`. S
 - Findings you do not fix right away become issues (matching issue form), not hidden commits.
 - **Never force-push** or rewrite pushed history; do not delete tags.
 - **Never write the skip-CI token** (`skip` and `ci` in square brackets, or a variant) in a commit message, not even quoted: CI and the release are skipped.
+
+### Verify before claiming
+
+- Run the command and cite its actual output; do not infer a result from reading code. For a bug fix, check that the test fails without the fix. State explicitly what could not be verified instead of implying it passed.
+- After any push, run `git rev-list --count origin/<branch>..HEAD` and report the branch as pushed only when it prints `0`.
+- Before `git reset --hard` or `git rebase`, record `git rev-parse HEAD`, so committed work is not lost.
 
 ### Versions and releases
 
